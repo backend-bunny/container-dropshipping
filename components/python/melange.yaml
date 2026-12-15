@@ -151,6 +151,8 @@ test:
     contents:
       packages:
         - busybox
+        # Test the APK just built, even when Wolfi's branch snapshot is newer.
+        - python-3.15=${{package.full-version}}
   pipeline:
     - name: Version
       runs: |
