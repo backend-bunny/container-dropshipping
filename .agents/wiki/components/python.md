@@ -14,16 +14,16 @@ CPython 3.15 as two images modelled on Chainguard's `python:latest` and
 - Configs: `components/python/{melange.yaml,apko.yaml,apko.lock.json,test.sh}`
   and `components/python-dev/{apko.yaml,apko.lock.json,test.sh}`;
   `components/python-dev/melange.yaml` is a **symlink** to python's.
-- CPython **3.15.2** from tag `v3.15.2` (`expected-commit: 5e58eaad…`, the
+- CPython **3.15.3** from tag `v3.15.3` (`expected-commit: 3c3c05ec…`, the
   peeled commit of the annotated tag, same form Renovate writes for tofu).
 - Package names as in Wolfi: `python-3.15` (python/python3/pydoc3 links),
   `python-3.15-base` (interpreter, stdlib, libpython, pyconfig.h),
   `python-3.15-dev` (headers, python3-config, pkg-config, config-3.15 dir).
   Wolfi's `py3.15-pip`/`py3.15-setuptools` depend on `cmd:python3.15` /
   `python-3.15-base` and install on top of ours.
-- python: `python-3.15=3.15.2-r0@local` + `ca-certificates-bundle`, entrypoint
+- python: `python-3.15=3.15.3-r0@local` + `ca-certificates-bundle`, entrypoint
   `/usr/bin/python`, `HOME=/home/nonroot`, `SSL_CERT_FILE` set (as Chainguard).
-- python-dev: adds `python-3.15-dev=3.15.2-r0@local`, py3.15-pip, py3.15-setuptools,
+- python-dev: adds `python-3.15-dev=3.15.3-r0@local`, py3.15-pip, py3.15-setuptools,
   uv, bash, busybox, build-base, git; `/tmp` 1777. Toolbox exception.
 
 ## Why melange, not Wolfi
