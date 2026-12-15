@@ -268,3 +268,8 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   Wolfi's newer Python branch snapshot instead of the just-built APK.
 - Pin the test environment's `python-3.15` to `package.full-version`.
   The shared recipe applies to both Python images; no test APK cache is used.
+
+## [2026-12-15] change | CrowdSec Web UI 2026.12.5
+
+- Update to the pinned 2026.12.5 release and include the reviewed weekly
+  Wolfi locks to resolve the missing `wolfi-openssl-cbom` dependency.
