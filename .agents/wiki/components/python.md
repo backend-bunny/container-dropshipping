@@ -14,7 +14,7 @@ CPython 3.15 as two images modelled on Chainguard's `python:latest` and
 - Configs: `components/python/{melange.yaml,apko.yaml,apko.lock.json,test.sh}`
   and `components/python-dev/{apko.yaml,apko.lock.json,test.sh}`;
   `components/python-dev/melange.yaml` is a **symlink** to python's.
-- CPython **3.15.2** from tag `v3.15.2` (`expected-commit: 5e58eaad…`, the
+- CPython **3.15.3** from tag `v3.15.3` (`expected-commit: 3c3c05ec…`, the
   peeled commit of the annotated tag, same form Renovate writes for tofu).
 - Package names as in Wolfi: `python-3.15` (python/python3/pydoc3 links),
   `python-3.15-base` (interpreter, stdlib, libpython, pyconfig.h),

@@ -268,3 +268,10 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   Wolfi's newer Python branch snapshot instead of the just-built APK.
 - Pin the test environment's `python-3.15` to `package.full-version`.
   The shared recipe applies to both Python images; no test APK cache is used.
+
+## [2026-12-15] change | Python 3.15.3
+
+- Update the shared Python recipe to the pinned 3.15.3 release.
+- Remove Wolfi Python packages from python-dev's committed lock: the fresh
+  resolver replaces them with the locally built release APKs, which are
+  merged at build time. CI checks the resulting Wolfi package set.

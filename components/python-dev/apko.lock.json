@@ -1363,25 +1363,6 @@
         "checksum": "Q17bbNr/RyYxtngJEXzsZlqNuLjM0="
       },
       {
-        "name": "python-3.15-base",
-        "url": "https://packages.wolfi.dev/os/x86_64/python-3.15-base-3.15.3_git20261211-r0.apk",
-        "version": "3.15.3_git20261211-r0",
-        "architecture": "x86_64",
-        "signature": {
-          "range": "",
-          "checksum": ""
-        },
-        "control": {
-          "range": "bytes=0-32319",
-          "checksum": "sha1-i66twkC3DVehrh8xolJ5dzZjGCI="
-        },
-        "data": {
-          "range": "bytes=32320-14156357",
-          "checksum": "sha256-rXA4S4YZy3zwRj+1Q/g2MmV5BFTFICKcBO3rvSH4XVQ="
-        },
-        "checksum": "Q1i66twkC3DVehrh8xolJ5dzZjGCI="
-      },
-      {
         "name": "py3.15-setuptools",
         "url": "https://packages.wolfi.dev/os/x86_64/py3.15-setuptools-84.2.1-r1.apk",
         "version": "84.2.1-r1",
@@ -1437,82 +1418,6 @@
           "checksum": "sha256-sFJ8YhHi2eq8rFKoKzbkpZ4fDvIm9XVto24Rgki2vg0="
         },
         "checksum": "Q1YrASi21E0v97RgGr2e1NdI9Z8W8="
-      },
-      {
-        "name": "python-3.15-base-dev",
-        "url": "https://packages.wolfi.dev/os/x86_64/python-3.15-base-dev-3.15.3_git20261211-r0.apk",
-        "version": "3.15.3_git20261211-r0",
-        "architecture": "x86_64",
-        "signature": {
-          "range": "",
-          "checksum": ""
-        },
-        "control": {
-          "range": "bytes=0-32233",
-          "checksum": "sha1-c4sA61HTkuTTdPpTtYOGlTtap/M="
-        },
-        "data": {
-          "range": "bytes=32234-625430",
-          "checksum": "sha256-nOwpJdCKa4SbhbCb5ZqaxXfgaKaT7Trpa+F7G0JBu9I="
-        },
-        "checksum": "Q1c4sA61HTkuTTdPpTtYOGlTtap/M="
-      },
-      {
-        "name": "python-3.15-runtime",
-        "url": "https://packages.wolfi.dev/os/x86_64/python-3.15-runtime-3.15.3_git20261211-r0.apk",
-        "version": "3.15.3_git20261211-r0",
-        "architecture": "x86_64",
-        "signature": {
-          "range": "",
-          "checksum": ""
-        },
-        "control": {
-          "range": "bytes=0-32196",
-          "checksum": "sha1-jPXlLm9pza1Ef+WR0gjSqFbJ+W0="
-        },
-        "data": {
-          "range": "bytes=32197-33952",
-          "checksum": "sha256-3Gkncd4zazQMhefbTnXGcKE8WaDOsbUKATt9SwluQWg="
-        },
-        "checksum": "Q1jPXlLm9pza1Ef+WR0gjSqFbJ+W0="
-      },
-      {
-        "name": "python-3.15-dev",
-        "url": "https://packages.wolfi.dev/os/x86_64/python-3.15-dev-3.15.3_git20261211-r0.apk",
-        "version": "3.15.3_git20261211-r0",
-        "architecture": "x86_64",
-        "signature": {
-          "range": "",
-          "checksum": ""
-        },
-        "control": {
-          "range": "bytes=0-32203",
-          "checksum": "sha1-2DwD1ufLxZTIaVSKtoUM3mAKcdU="
-        },
-        "data": {
-          "range": "bytes=32204-33974",
-          "checksum": "sha256-IdtZYyaJW6KRMLimaKzInr9p2HV9E0vmlLADux5u8QU="
-        },
-        "checksum": "Q12DwD1ufLxZTIaVSKtoUM3mAKcdU="
-      },
-      {
-        "name": "python-3.15",
-        "url": "https://packages.wolfi.dev/os/x86_64/python-3.15-3.15.3_git20261211-r0.apk",
-        "version": "3.15.3_git20261211-r0",
-        "architecture": "x86_64",
-        "signature": {
-          "range": "",
-          "checksum": ""
-        },
-        "control": {
-          "range": "bytes=0-32177",
-          "checksum": "sha1-DvVy+dU04GnLRbQ51z+xC2Po9t0="
-        },
-        "data": {
-          "range": "bytes=32178-33636",
-          "checksum": "sha256-s8OugezZEnumOy+HvMiOVddod79cCZhz16ncOJ8Lqec="
-        },
-        "checksum": "Q1DvVy+dU04GnLRbQ51z+xC2Po9t0="
       },
       {
         "name": "uv",
