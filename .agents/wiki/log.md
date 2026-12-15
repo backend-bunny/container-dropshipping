@@ -269,6 +269,11 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 - Pin the test environment's `python-3.15` to `package.full-version`.
   The shared recipe applies to both Python images; no test APK cache is used.
 
+- Local relocking also exposed duplicate Wolfi Python APKs when the branch
+  snapshot sorts above the local release. Exact `name=version-r0@local`
+  constraints select only our release APKs. Renovate tracks those pins, and
+  both Python locks are regenerated with the signed local build.
+
 ## [2026-12-15] change | Python 3.15.3
 
 - Update the shared Python recipe to the pinned 3.15.3 release.

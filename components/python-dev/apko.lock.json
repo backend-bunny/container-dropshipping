@@ -2,7 +2,7 @@
   "version": "v1",
   "config": {
     "name": "components/python-dev/apko.yaml",
-    "checksum": "sha256-UZUJ+/2e7DDN/rJGrQO6lZGFkXqv9C9hSKxxG/3drE4="
+    "checksum": "sha256-aZzsd9qbcTWgJdJzAwc6SKfyXCcK7cSFg299useOtV0="
   },
   "contents": {
     "keyring": [
@@ -680,22 +680,22 @@
       },
       {
         "name": "libpcre2-8-0",
-        "url": "https://packages.wolfi.dev/os/x86_64/libpcre2-8-0-10.49-r4.apk",
-        "version": "10.49-r4",
+        "url": "https://packages.wolfi.dev/os/x86_64/libpcre2-8-0-10.50-r0.apk",
+        "version": "10.50-r0",
         "architecture": "x86_64",
         "signature": {
           "range": "",
           "checksum": ""
         },
         "control": {
-          "range": "bytes=0-18998",
-          "checksum": "sha1-ds8ooI2rBCDqjisfO94TtHS778c="
+          "range": "bytes=0-22107",
+          "checksum": "sha1-ahVr86JNW+adHt2jFA2Kah79RPw="
         },
         "data": {
-          "range": "bytes=18999-326432",
-          "checksum": "sha256-acgF3ljj68Jjk6ArllqZU2EAKgA37iarsXYEcpJqz4Y="
+          "range": "bytes=22108-327519",
+          "checksum": "sha256-/4jZf9JRWmuGyG/NkJu7vO+mTnoBkgugvvwNkjJiqXI="
         },
-        "checksum": "Q1ds8ooI2rBCDqjisfO94TtHS778c="
+        "checksum": "Q1ahVr86JNW+adHt2jFA2Kah79RPw="
       },
       {
         "name": "glibc-2.44-iconv-common",
@@ -1003,22 +1003,22 @@
       },
       {
         "name": "krb5-libs",
-        "url": "https://packages.wolfi.dev/os/x86_64/krb5-libs-1.22.3-r0.apk",
-        "version": "1.22.3-r0",
+        "url": "https://packages.wolfi.dev/os/x86_64/krb5-libs-1.22.4-r0.apk",
+        "version": "1.22.4-r0",
         "architecture": "x86_64",
         "signature": {
           "range": "",
           "checksum": ""
         },
         "control": {
-          "range": "bytes=0-21002",
-          "checksum": "sha1-K2OseD9t6ppqlc+tsS42nAht2aU="
+          "range": "bytes=0-24077",
+          "checksum": "sha1-20SRq2UKIWyb619W39EVL1fYzco="
         },
         "data": {
-          "range": "bytes=21003-1084316",
-          "checksum": "sha256-4FJTq/Z6GFhB0oGo7VcIRB/fzXBvgH8ZfvakWFX+jpE="
+          "range": "bytes=24078-1088202",
+          "checksum": "sha256-6J0RZIFmI0sFgDWydjlNFtDCSBgI4Jz+crWFZGen7+8="
         },
-        "checksum": "Q1K2OseD9t6ppqlc+tsS42nAht2aU="
+        "checksum": "Q120SRq2UKIWyb619W39EVL1fYzco="
       },
       {
         "name": "gdbm",

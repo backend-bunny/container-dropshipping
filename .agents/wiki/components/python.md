@@ -21,9 +21,9 @@ CPython 3.15 as two images modelled on Chainguard's `python:latest` and
   `python-3.15-dev` (headers, python3-config, pkg-config, config-3.15 dir).
   Wolfi's `py3.15-pip`/`py3.15-setuptools` depend on `cmd:python3.15` /
   `python-3.15-base` and install on top of ours.
-- python: `python-3.15@local` + `ca-certificates-bundle`, entrypoint
+- python: `python-3.15=3.15.3-r0@local` + `ca-certificates-bundle`, entrypoint
   `/usr/bin/python`, `HOME=/home/nonroot`, `SSL_CERT_FILE` set (as Chainguard).
-- python-dev: adds `python-3.15-dev@local`, py3.15-pip, py3.15-setuptools,
+- python-dev: adds `python-3.15-dev=3.15.3-r0@local`, py3.15-pip, py3.15-setuptools,
   uv, bash, busybox, build-base, git; `/tmp` 1777. Toolbox exception.
 
 ## Why melange, not Wolfi
@@ -57,9 +57,17 @@ Ours drops apk-tools (runs as 65532, packages go in apko.yaml) and wget
 `datasource=github-tags depName=python/cpython`, `allowedVersions <3.16.0`:
 a minor bump renames every package (`python-3.16`, `py3.16-pip`, paths in
 melange.yaml), so it's manual. A rule disables the python-dev symlink path so
-only the real file is edited.
+only the real file is edited. A second regex manager keeps the exact local
+APK version constraints in both apko configs aligned with that release.
+Relock both images alongside a version change.
 
 ## Gotchas
+
+- **Pin local APK versions as well as repository tags.** With apko 1.2.37,
+  a newer Wolfi Python snapshot can appear alongside local packages even
+  with `@local` pins. Use `name=version-r0@local` for the interpreter, base
+  and development packages. This keeps only local Python APKs in the build
+  lock; committed locks contain their Wolfi dependencies only.
 
 - **Pin the melange test interpreter.** The test environment requests
   `python-3.15=${{package.full-version}}`, so a newer Wolfi branch snapshot
