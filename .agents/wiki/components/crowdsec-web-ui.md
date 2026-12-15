@@ -13,8 +13,8 @@ built from source with melange on Wolfi `nodejs-24`. Distroless.
 ## Key Facts
 
 - Configs: `components/crowdsec-web-ui/{melange.yaml,apko.yaml,apko.lock.json,test.sh,README.md}`.
-- Version **2026.11.3** (CalVer tags without `v`), `expected-commit:
-  b04d7a18…`. Renovate: `datasource=github-tags`, default semver versioning
+- Version **2026.12.5** (CalVer tags without `v`), `expected-commit:
+  17b7046b…`. Renovate: `datasource=github-tags`, default semver versioning
   (`2026.11.3` parses as semver). Upstream releases nearly daily (3 releases
   on 2026-11-02/03, ~13 in October), so a package rule sets schedule
   `* 0-5 * * 1` (Monday morning UTC, around lock-refresh's 05:17) and

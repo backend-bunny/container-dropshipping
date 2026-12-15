@@ -280,3 +280,8 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 - Remove Wolfi Python packages from python-dev's committed lock: the fresh
   resolver replaces them with the locally built release APKs, which are
   merged at build time. CI checks the resulting Wolfi package set.
+
+## [2026-12-15] change | CrowdSec Web UI 2026.12.5
+
+- Update to the pinned 2026.12.5 release and include the reviewed weekly
+  Wolfi locks to resolve the missing `wolfi-openssl-cbom` dependency.
