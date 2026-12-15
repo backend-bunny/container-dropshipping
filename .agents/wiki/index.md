@@ -13,7 +13,7 @@ before troubleshooting; update it after every change (and append to
 | [components/signal-cli.md](components/signal-cli.md) | signal-cli, Gradle/JDK 25 from source, jlink-trimmed runtime, distroless |
 | [components/haproxy.md](components/haproxy.md) | HAProxy 3.4 LTS straight from Wolfi (`-nocaps`, no melange), distroless; version from the lock |
 | [components/crowdsec-web-ui.md](components/crowdsec-web-ui.md) | CrowdSec Web UI 2026.12.5 (Node 24, pnpm via corepack), better-sqlite3 built from source, GeoNames baked in, npm packages in bundled-sources.json, distroless; upstream grype baseline |
-| [components/python.md](components/python.md) | python (distroless) + python-dev (toolbox), CPython 3.15.2 from the tag with melange (Wolfi builds the branch), exact-version melange tests, shared recipe via symlink, Renovate 3.15.x |
+| [components/python.md](components/python.md) | python (distroless) + python-dev (toolbox), CPython 3.15.2 from the tag with melange (Wolfi builds the branch), exact-version apko constraints and melange tests, shared recipe via symlink, Renovate 3.15.x |
 
 ## Decisions
 
