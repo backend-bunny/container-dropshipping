@@ -67,60 +67,60 @@
       },
       {
         "name": "glibc-2.44-locale-posix",
-        "url": "https://packages.wolfi.dev/os/x86_64/glibc-2.44-locale-posix-2.44-r32.apk",
-        "version": "2.44-r32",
+        "url": "https://packages.wolfi.dev/os/x86_64/glibc-2.44-locale-posix-2.44-r35.apk",
+        "version": "2.44-r35",
         "architecture": "x86_64",
         "signature": {
           "range": "",
           "checksum": ""
         },
         "control": {
-          "range": "bytes=0-35256",
-          "checksum": "sha1-UmV0jyUF98dQy41NWxziV4kdjHM="
+          "range": "bytes=0-35627",
+          "checksum": "sha1-AErg4FkozflpR+/JpK2I6+632l8="
         },
         "data": {
-          "range": "bytes=35257-112012",
-          "checksum": "sha256-T08CxdHbAocVR4t4wS3aYQqjKWObYsxPnyhn8ZFHxew="
+          "range": "bytes=35628-112378",
+          "checksum": "sha256-XZwYOAlkhKq6kle62nsgN5QeQ80ize27DeQ8N71Cohw="
         },
-        "checksum": "Q1UmV0jyUF98dQy41NWxziV4kdjHM="
+        "checksum": "Q1AErg4FkozflpR+/JpK2I6+632l8="
       },
       {
         "name": "glibc-2.44",
-        "url": "https://packages.wolfi.dev/os/x86_64/glibc-2.44-2.44-r32.apk",
-        "version": "2.44-r32",
+        "url": "https://packages.wolfi.dev/os/x86_64/glibc-2.44-2.44-r35.apk",
+        "version": "2.44-r35",
         "architecture": "x86_64",
         "signature": {
           "range": "",
           "checksum": ""
         },
         "control": {
-          "range": "bytes=0-35491",
-          "checksum": "sha1-BXJo0T0t1fVL3k1xfiHbKhBTcm4="
+          "range": "bytes=0-35874",
+          "checksum": "sha1-BrVqcdjq02w+QquK/QAZbOJE5XA="
         },
         "data": {
-          "range": "bytes=35492-3182947",
-          "checksum": "sha256-I/V+Vwi4Z47OpP2pSLCNlG73dtTsZ4CyI5IUgR29wdA="
+          "range": "bytes=35875-3183480",
+          "checksum": "sha256-ogdDUoiax8rq1NjMnVRq1I2OcsI3U/7bgXBtVCYsiQM="
         },
-        "checksum": "Q1BXJo0T0t1fVL3k1xfiHbKhBTcm4="
+        "checksum": "Q1BrVqcdjq02w+QquK/QAZbOJE5XA="
       },
       {
         "name": "ld-linux-2.44",
-        "url": "https://packages.wolfi.dev/os/x86_64/ld-linux-2.44-2.44-r32.apk",
-        "version": "2.44-r32",
+        "url": "https://packages.wolfi.dev/os/x86_64/ld-linux-2.44-2.44-r35.apk",
+        "version": "2.44-r35",
         "architecture": "x86_64",
         "signature": {
           "range": "",
           "checksum": ""
         },
         "control": {
-          "range": "bytes=0-35315",
-          "checksum": "sha1-I0XVpPZkgLFBfF8JJBYKJ2eWiq8="
+          "range": "bytes=0-35682",
+          "checksum": "sha1-HnreEpw7a9/URK2IMhNkDq5W2Nk="
         },
         "data": {
-          "range": "bytes=35316-175865",
-          "checksum": "sha256-UxdX15Y9BbQ0Kbhtk/aKpxD8oAXHzUb+GOiAK7Qrjf8="
+          "range": "bytes=35683-176243",
+          "checksum": "sha256-0WRLO7zZte7OAZ991hGZpBIdDdMFdjXc8OZazjYyvo4="
         },
-        "checksum": "Q1I0XVpPZkgLFBfF8JJBYKJ2eWiq8="
+        "checksum": "Q1HnreEpw7a9/URK2IMhNkDq5W2Nk="
       },
       {
         "name": "libgcc",
@@ -142,25 +142,6 @@
         "checksum": "Q1u+PM7EtOrS8BQarHdsB57bgL/qo="
       },
       {
-        "name": "zlib",
-        "url": "https://packages.wolfi.dev/os/x86_64/zlib-1.4-r0.apk",
-        "version": "1.4-r0",
-        "architecture": "x86_64",
-        "signature": {
-          "range": "",
-          "checksum": ""
-        },
-        "control": {
-          "range": "bytes=0-19892",
-          "checksum": "sha1-qVwTiCkkizmeQd8KP04a2CqR+38="
-        },
-        "data": {
-          "range": "bytes=19893-85156",
-          "checksum": "sha256-DsGwtKxJQ24yEPEQ5Y3MCevNNS7y1HfLimwD1a8vN+o="
-        },
-        "checksum": "Q1qVwTiCkkizmeQd8KP04a2CqR+38="
-      },
-      {
         "name": "libstdc++",
         "url": "https://packages.wolfi.dev/os/x86_64/libstdc++-16.2.0-r5.apk",
         "version": "16.2.0-r5",
@@ -178,6 +159,25 @@
           "checksum": "sha256-d8Ec0jl6YBxSUegUzBxoAsES1EUf2dfFKmiircBI6Xk="
         },
         "checksum": "Q1wNvmDlIci7wQC7IqQABk22WJfmQ="
+      },
+      {
+        "name": "zlib",
+        "url": "https://packages.wolfi.dev/os/x86_64/zlib-1.4-r1.apk",
+        "version": "1.4-r1",
+        "architecture": "x86_64",
+        "signature": {
+          "range": "",
+          "checksum": ""
+        },
+        "control": {
+          "range": "bytes=0-23559",
+          "checksum": "sha1-DLtqwoDyfSo16JEZfg3cc7WZobk="
+        },
+        "data": {
+          "range": "bytes=23560-88823",
+          "checksum": "sha256-8kn0JG9fY9JwVq7AUuw+fNjVB4Xh1ikfzvJ75vd3c64="
+        },
+        "checksum": "Q1DLtqwoDyfSo16JEZfg3cc7WZobk="
       }
     ]
   }

@@ -261,3 +261,10 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   321,539 bytes), with a 448-byte index. Publishing command checks confirm
   pages precede the index and a failed page prevents index publication;
   no registry writes were performed.
+
+## [2026-12-15] fix | test the local Python APK
+
+- Lock-refresh PR #54 failed because melange's test environment selected
+  Wolfi's newer Python branch snapshot instead of the just-built APK.
+- Pin the test environment's `python-3.15` to `package.full-version`.
+  The shared recipe applies to both Python images; no test APK cache is used.

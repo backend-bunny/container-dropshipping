@@ -61,6 +61,11 @@ only the real file is edited.
 
 ## Gotchas
 
+- **Pin the melange test interpreter.** The test environment requests
+  `python-3.15=${{package.full-version}}`, so a newer Wolfi branch snapshot
+  cannot replace the just-built local APK. Repository order alone does not
+  select the local version. Seen in the December lock-refresh CI.
+
 - **An `@local` package never satisfies an untagged dependency** (go-apk,
   apko 1.2.37), even after it was selected. python-dev's first `apko lock`
   failed with "we already selected python-3.15-base=3.15.1_git… which
