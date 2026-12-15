@@ -2,7 +2,7 @@
   "version": "v1",
   "config": {
     "name": "components/python/apko.yaml",
-    "checksum": "sha256-IsMctKEGAsCYTbKkwuFIzeojSFPwkaAQZCt7RGa0+4A="
+    "checksum": "sha256-2NCJ3yT57VcZ4ZOylHkIj5WiwMzSKozm4FRuv8pBVss="
   },
   "contents": {
     "keyring": [

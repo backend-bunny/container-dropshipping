@@ -19,9 +19,9 @@ package:
   # Keep version last and vars.expected-commit right below it: Renovate's
   # regex must match both in one span to bump them together.
   # renovate: datasource=github-tags depName=python/cpython
-  version: "3.15.2"
+  version: "3.15.3"
 vars:
-  expected-commit: 5e58eaad7c58df58dfa8ea549c87996e01dd1077
+  expected-commit: 3c3c05ec04b647b404a16fc93ec6ab8bd2e1e2d3
 
 environment:
   contents:
