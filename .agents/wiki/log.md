@@ -273,3 +273,10 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   snapshot sorts above the local release. Exact `name=version-r0@local`
   constraints select only our release APKs. Renovate tracks those pins, and
   both Python locks are regenerated with the signed local build.
+
+## [2026-12-15] change | Python 3.15.3
+
+- Update the shared Python recipe to the pinned 3.15.3 release.
+- Remove Wolfi Python packages from python-dev's committed lock: the fresh
+  resolver replaces them with the locally built release APKs, which are
+  merged at build time. CI checks the resulting Wolfi package set.
