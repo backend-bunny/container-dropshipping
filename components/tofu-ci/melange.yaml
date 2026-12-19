@@ -9,9 +9,9 @@ package:
   # Keep version last and vars.expected-commit right below it: Renovate's
   # regex must match both in one span to bump them together.
   # renovate: datasource=github-tags depName=opentofu/opentofu
-  version: "1.13.11"
+  version: "1.13.12"
 vars:
-  expected-commit: 6658f545663281227105d6de888dacedc2010bd2
+  expected-commit: a8c66aa9a311848e96a078ef0f6b7d65df149a0e
 
 environment:
   contents:
