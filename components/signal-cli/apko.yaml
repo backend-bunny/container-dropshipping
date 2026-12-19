@@ -59,5 +59,7 @@ entrypoint:
 # Default: multi-account JSON-RPC/HTTP daemon (health: GET /api/v1/check).
 cmd: daemon --http 0.0.0.0:8080
 
+# x86_64 only: upstream's libsignal-client jar bundles only the x86_64 Linux JNI
+# library; an aarch64 image needs libsignal built from source.
 archs:
   - x86_64

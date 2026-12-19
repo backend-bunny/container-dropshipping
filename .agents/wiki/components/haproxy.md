@@ -12,7 +12,7 @@ melange.yaml**.
 
 ## Key Facts
 
-- Configs: `components/haproxy/{apko.yaml,apko.lock.json,test.sh}`
+- Configs: `components/haproxy/{apko.yaml,apko.lock.<arch>.json,test.sh}`
 - Package: `haproxy-3.4-nocaps` (Wolfi). Streams 3.2/3.3/3.4 existed on
   2026-10-29; 3.4 is the current LTS.
 - Entrypoint `/usr/bin/haproxy -W -db`, cmd `-f /etc/haproxy/haproxy.cfg`;

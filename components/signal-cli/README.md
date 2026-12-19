@@ -11,7 +11,9 @@ Image: `ghcr.io/backend-bunny/signal-cli` (pin by digest).
 - Gradle (upstream wrapper) + Wolfi `openjdk-25` → `installDist`.
 - `jdeps` + `jlink` produce a minimal runtime at `/usr/lib/signal-cli/jre`;
   X11/sound natives are dropped and headless AWT is baked in.
-- Only the x86_64 Linux libsignal JNI library is kept.
+- Only the x86_64 Linux libsignal JNI library is kept. The image is
+  therefore **`x86_64` only**: upstream's libsignal-client jar has no Linux
+  aarch64 build, so an arm64 image needs libsignal compiled from source.
 - Version tracked by Renovate (`# renovate:` comment on `version`).
 
 ## Runtime contract

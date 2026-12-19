@@ -59,8 +59,8 @@ Pod Security. Operational knowledge lives in `.agents/wiki/`: read it first.
     depends on it. If Wolfi doesn't carry the needed version, build it with
     melange (as `tofu-ci` does for tofu 1.13.x).
 - **Every image is built from a committed apko lockfile.** Each component has
-  `apko.lock.json` next to its `apko.yaml`, generated with `task lock -- <name>`
-  (`hack/lock.sh`). Every build uses `apko build --lockfile`, so a build of a
+  `apko.lock.<arch>.json` per architecture next to its `apko.yaml`, generated
+  with `task lock -- <name>` (`hack/lock.sh`, for the host's arch). Every build uses `apko build --lockfile`, so a build of a
   given commit installs exactly the reviewed Wolfi package set.
   - **The committed lock holds Wolfi packages only.** melange-built `@local`
     packages change their control hash on every commit, which `--lockfile`
@@ -69,13 +69,22 @@ Pod Security. Operational knowledge lives in `.agents/wiki/`: read it first.
   - **apko installs exactly the lock's package list** and silently drops config
     packages missing from it. `hack/lockfile.py merge` is what fails CI when
     `apko.yaml` changed without a relock or the resolved package set drifted.
-    Regenerate the lock in the same PR as the config change.
+    Regenerate the lock in the same PR as the config change: every arch's
+    lock records the `apko.yaml` checksum, so a config change stales all of them.
+    Each arch is locked on a host of that arch (melange builds its `@local`
+    packages natively), so run `task lock -- <name>` locally for your arch and take the other arch's
+    lock from a `lock-refresh` run (artifact `lock-<name>-<arch>`).
   - **The lock is otherwise only changed by the refresh PR**, never silently
     in CI: the scheduled `lock-refresh` workflow re-runs `apko lock` and opens
     or updates one PR. Its diff is the list of package bumps, and merging it is
     what publishes them.
-- **x86_64 only** for now. All consumers are amd64; don't add `aarch64` to
-  `archs` until a consumer needs it.
+- **Multi-arch: `x86_64` and `aarch64`.** `archs:` in each `apko.yaml` lists
+  what the component ships. Every arch builds, tests and locks **natively** on
+  a matching GitHub runner (`ubuntu-26.04`, `ubuntu-26.04-arm`; free for public
+  repos), never under emulation. Publish pushes one index per component and
+  signs that index digest. An arch is only dropped from a component with a
+  documented reason (signal-cli stays `x86_64`: upstream's libsignal JNI
+  library is x86_64-only). See `.agents/wiki/decisions/multi-arch.md`.
 - **Never push to `main` directly.** `main` is protected (managed outside this
   repo): PR, linear history, no force pushes, admins included.
 
@@ -85,7 +94,7 @@ Pod Security. Operational knowledge lives in `.agents/wiki/`: read it first.
 components/<name>/
   melange.yaml      # only if built from source / not in Wolfi
   apko.yaml         # always (with OCI annotations)
-  apko.lock.json    # always; Wolfi packages only, changed only via PR
+  apko.lock.<arch>.json  # one per arch in apko.yaml; Wolfi packages only, changed only via PR
   test.sh           # image smoke test (run by hack/test.sh)
   README.md         # what it is, runtime contract, license, any exceptions
 hack/               # build/test/lock/publish/discover scripts shared by CI and Taskfile

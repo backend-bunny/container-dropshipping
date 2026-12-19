@@ -10,7 +10,7 @@ Image: `ghcr.io/backend-bunny/tofu-ci` (pin by digest).
 | Tool | Source |
 |------|--------|
 | `tofu` **1.13.1** | built here with melange from the upstream `v1.13.1` tag (`expected-commit` pinned) |
-| `age`, `curl`, `jq`, `git`, `ssh` (openssh-client), CA bundle | Wolfi, versions fixed by `apko.lock.json` |
+| `age`, `curl`, `jq`, `git`, `ssh` (openssh-client), CA bundle | Wolfi, versions fixed by `apko.lock.<arch>.json` |
 | `sh` (busybox) | Wolfi; see the exception below |
 
 **Why tofu is built, not taken from Wolfi:** Wolfi only packages

@@ -1,6 +1,8 @@
 # Shared by the hack/*.sh scripts (sourced; cwd is the repo root).
 
-ARCH=x86_64
+# Architecture to build/lock, in apko/Wolfi naming (x86_64, aarch64). Builds are
+# native (no emulation): CI runs each arch on a matching runner.
+ARCH=${ARCH:-$(uname -m)}
 REGISTRY=${REGISTRY:-ghcr.io/backend-bunny}
 MELANGE_RUNNER=${MELANGE_RUNNER:-bubblewrap}
 # Download caches reused across builds (CI restores/saves this dir per
@@ -24,6 +26,26 @@ component_dir() {
   echo "$dir"
 }
 
+# Architectures component $1 ships (apko.yaml's `archs:` list), one per line.
+component_archs() {
+  awk '/^archs:/ { in_archs = 1; next }
+       in_archs && /^  - / { print $2; next }
+       in_archs { exit }' "components/${1:?component name required}/apko.yaml"
+}
+
+# Committed lock of component $1 for architecture $2 (default $ARCH).
+lock_file() {
+  echo "components/${1:?component name required}/apko.lock.${2:-$ARCH}.json"
+}
+
+# Fail unless component $1 ships architecture $ARCH.
+require_arch() {
+  if ! component_archs "$1" | grep -Fxq "$ARCH"; then
+    echo "error: $1 does not ship $ARCH (archs: $(component_archs "$1" | paste -sd' '))" >&2
+    return 1
+  fi
+}
+
 # Upstream version: melange.yaml's package.version or, for Wolfi-only
 # components, the locked version of the package named by apko.yaml's
 # `# version-package: <name>` comment. Empty if neither exists.
@@ -35,7 +57,8 @@ component_version() {
   fi
   pkg=$(awk '/^# version-package:/ { print $3; exit }' "$dir/apko.yaml")
   [[ -n $pkg ]] || return 0
-  python3 hack/lockfile.py version "$dir/apko.lock.json" "$pkg"
+  # The first arch's lock is authoritative for the version (and so the tags).
+  python3 hack/lockfile.py version "$(lock_file "$1" "$(component_archs "$1" | head -n1)")" "$pkg"
 }
 
 # apko arguments adding the upstream version as an OCI annotation (and label),
@@ -47,12 +70,12 @@ version_annotation() {
 }
 
 # Build (and, unless $4 is "notest", test) component $1's melange package
-# into ./packages, signed with a throwaway key. The private key is deleted as
+# into ./packages/$ARCH, signed with a throwaway key. The private key is deleted as
 # soon as the APKs are signed; its public half is copied to $3 for apko.
 # Key generation happens in a subdir of $2, a temp dir the caller removes.
 build_packages() {
   local c=$1 tmp=$2 pub=$3 mode=${4:-test} dir=components/$1
-  rm -rf packages
+  rm -rf "packages/$ARCH"
   : > "$pub"
   [[ -f $dir/melange.yaml ]] || return 0
 

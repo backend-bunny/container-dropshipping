@@ -11,7 +11,7 @@ Non-root CI image for OpenTofu jobs on GitLab CI's Kubernetes executor under
 
 ## Key Facts
 
-- Configs: `components/tofu-ci/{melange.yaml,apko.yaml,apko.lock.json,test.sh}`
+- Configs: `components/tofu-ci/{melange.yaml,apko.yaml,apko.lock.<arch>.json,test.sh}`
 - tofu **1.13.1**, built with melange from tag `v1.13.1`
   (`expected-commit: 233700b7…`); Go from Wolfi `go-1.27`
 - Extra Wolfi packages: `age busybox ca-certificates-bundle curl git jq openssh-client`

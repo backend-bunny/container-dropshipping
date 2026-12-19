@@ -10,12 +10,14 @@ How `components/<name>/` becomes a signed image at `ghcr.io/backend-bunny/<name>
 
 ## Key Facts
 
-- Scripts: `hack/{build,test,lock,publish,discover}.sh`, `hack/lib.sh`,
-  `hack/lockfile.py`. CI and `Taskfile.yml` call the same scripts.
+- Scripts: `hack/{build,test,lock,publish,discover,matrix}.sh`, `hack/lib.sh`,
+  `hack/lockfile.py`. Multi-arch: [[decisions/multi-arch]] (build/test/lock
+  one native `$ARCH` at a time; publish merges all archs into one index). CI and `Taskfile.yml` call the same scripts.
 - Tools: `devbox.json`/`devbox.lock` (see [[decisions/devbox-toolchain]]);
   CI installs them with `.github/actions/setup-tools`.
-- Outputs: `packages/` (melange APKs) and `out/<name>/` (`image.tar`,
-  `build.lock.json`, `sbom-*.spdx.json`, `melange.rsa.pub`, `digest`).
+- Outputs: `packages/<arch>/` (melange APKs) and `out/<name>/<arch>/` (`image.tar`,
+  `build.lock.json`, `sbom-*.spdx.json`, `melange.rsa.pub`); publish adds
+  `out/<name>/{publish.lock.json,attest/,digest}`.
 
 ## Flow (hack/build.sh)
 
@@ -25,8 +27,8 @@ How `components/<name>/` becomes a signed image at `ghcr.io/backend-bunny/<name>
 | melange build | `--empty-workspace --runner bubblewrap`, signed with the temp key; private key deleted right after |
 | melange test | the config's `test:` pipeline, against `./packages` + Wolfi |
 | lock check | `apko lock` fresh → `lockfile.py merge` with the committed lock (fails on drift) |
-| apko build | `--lockfile out/<name>/build.lock.json --keyring-append <pub>`; SBOMs to `out/<name>/` |
-| source manifest | `hack/sources.py render` → `out/<name>/sources.{json,md}`; fails on an unpinned source |
+| apko build | `--lockfile out/<name>/<arch>/build.lock.json --keyring-append <pub>`; SBOMs to `out/<name>/` |
+| source manifest | `hack/sources.py render` → `out/<name>/<arch>/sources.{json,md}`; fails on an unpinned source |
 
 ## Source manifest (hack/sources.py)
 
@@ -47,7 +49,8 @@ Maven jars + JDK, crowdsec-web-ui's npm packages + GeoNames data).
   but not all: gcc's (libgcc, libstdc++) answered 404 on 2026-10-31. The
   name's hash is **not** the file's SHA256, so it can't verify a download.
   Its retention policy is unknown.
-- `publish` attests `sources.json` on the index digest
+- `publish` attests `sources.json` (identical across arches, checked by
+  `publish.sh`) on the index digest
   (`--type https://github.com/backend-bunny/container-dropshipping/sources/v1`).
   `ci` and `publish` put `sources.md` in the job summary.
 - melange gets `--git-repo-url`/`--namespace backend-bunny` (`hack/lib.sh`).
@@ -130,8 +133,8 @@ caches there: signal-cli `GRADLE_USER_HOME=/var/cache/melange/gradle`,
 tofu-ci `GOMODCACHE`/`GOCACHE` under `/var/cache/melange`.
 
 CI persists `.cache` per component with `actions/cache` in
-`.github/actions/setup-tools` (input `component`), keyed on the hash of the
-component's `melange.yaml` **and** `apko.lock.json`, with a prefix restore
+`.github/actions/setup-tools` (input `component`), keyed on the arch and the hash of the
+component's `melange.yaml` **and** `apko.lock.<arch>.json`, with a prefix restore
 key. Without the lock in the key, a Wolfi-only component (haproxy) had a
 constant key and never saved new source archives. PR runs read main's
 caches but write PR-scoped ones; main never restores a PR's cache.
@@ -150,7 +153,7 @@ caches but write PR-scoped ones; main never restores a PR's cache.
 
 **Version of a Wolfi-only component** (no `melange.yaml`, e.g. haproxy):
 `hack/lib.sh` `component_version` reads `# version-package: <name>` from
-`apko.yaml` and prints that package's version from `apko.lock.json` with
+`apko.yaml` and prints that package's version from `apko.lock.<arch>.json` with
 the `-rN` dropped (`hack/lockfile.py version`). A refresh PR that bumps the
 package therefore publishes a new version tag. A Wolfi epoch bump (`-r1`)
 re-points the same version tag, as an `epoch` bump does for melange

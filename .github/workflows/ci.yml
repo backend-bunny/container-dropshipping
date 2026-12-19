@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-26.04
     outputs:
       components: ${{ steps.discover.outputs.components }}
+      matrix: ${{ steps.discover.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,20 +29,24 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           components=$(hack/discover.sh "$BASE")
+          matrix=$(hack/matrix.sh "$components")
           echo "components=$components" >> "$GITHUB_OUTPUT"
-          echo "components: $components"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "matrix: $matrix"
 
   build:
     needs: discover
     if: needs.discover.outputs.components != '[]'
-    runs-on: ubuntu-26.04
+    # Each arch builds and tests natively on a runner of that arch.
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        component: ${{ fromJSON(needs.discover.outputs.components) }}
-    name: build (${{ matrix.component }})
+        include: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    name: build (${{ matrix.component }}, ${{ matrix.arch }})
     env:
       COMPONENT: ${{ matrix.component }}
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,6 +54,7 @@ jobs:
       - uses: ./.github/actions/setup-tools
         with:
           component: ${{ matrix.component }}
+          arch: ${{ matrix.arch }}
       - name: Test notice rendering
         run: devbox run -- python3 -B -m unittest discover -s hack -p 'test_*.py'
       - name: Build (melange + apko from lockfile)
@@ -56,13 +62,13 @@ jobs:
       - name: Source manifest and license notices summary
         run: |
           {
-            echo "### $COMPONENT sources"
+            echo "### $COMPONENT sources ($ARCH)"
             echo
-            cat "out/$COMPONENT/sources.md"
+            cat "out/$COMPONENT/$ARCH/sources.md"
             echo
-            echo "<details><summary>$COMPONENT license notices</summary>"
+            echo "<details><summary>$COMPONENT license notices ($ARCH)</summary>"
             echo
-            cat "out/$COMPONENT/notices.md"
+            cat "out/$COMPONENT/$ARCH/notices.md"
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Test image

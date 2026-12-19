@@ -1,6 +1,6 @@
 name: lock-refresh
 
-# Re-resolve every component's apko.lock.json against today's Wolfi index and
+# Re-resolve every component's apko.lock.<arch>.json against today's Wolfi index and
 # open (or update) one PR with the result. Merging that PR is what ships
 # Wolfi fixes; nothing here publishes.
 
@@ -20,24 +20,26 @@ jobs:
   discover:
     runs-on: ubuntu-26.04
     outputs:
-      components: ${{ steps.discover.outputs.components }}
+      matrix: ${{ steps.discover.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: discover
-        run: echo "components=$(hack/discover.sh)" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(hack/matrix.sh "$(hack/discover.sh)")" >> "$GITHUB_OUTPUT"
 
   lock:
     needs: discover
-    runs-on: ubuntu-26.04
+    # Native runner per arch: melange builds the arch's @local packages.
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        component: ${{ fromJSON(needs.discover.outputs.components) }}
-    name: lock (${{ matrix.component }})
+        include: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    name: lock (${{ matrix.component }}, ${{ matrix.arch }})
     env:
       COMPONENT: ${{ matrix.component }}
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,12 +47,13 @@ jobs:
       - uses: ./.github/actions/setup-tools
         with:
           component: ${{ matrix.component }}
+          arch: ${{ matrix.arch }}
       # melange builds the @local packages so apko can resolve their deps.
       - run: devbox run -- hack/lock.sh "$COMPONENT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lock-${{ matrix.component }}
-          path: components/${{ matrix.component }}/apko.lock.json
+          name: lock-${{ matrix.component }}-${{ matrix.arch }}
+          path: components/${{ matrix.component }}/apko.lock.${{ matrix.arch }}.json
           retention-days: 7
 
   pr:
@@ -78,11 +81,15 @@ jobs:
             echo
           } > "$RUNNER_TEMP/body.md"
           for dir in "$LOCKS"/lock-*; do
-            c=${dir##*/lock-}
-            changes=$(python3 hack/lockfile.py diff "components/$c/apko.lock.json" "$dir/apko.lock.json")
-            cp "$dir/apko.lock.json" "components/$c/apko.lock.json"
+            # Artifacts are named lock-<component>-<arch>; arches have no hyphen.
+            name=${dir##*/lock-}
+            arch=${name##*-}
+            c=${name%-*}
+            lock=components/$c/apko.lock.$arch.json
+            changes=$(python3 hack/lockfile.py diff "$lock" "$dir/apko.lock.$arch.json")
+            cp "$dir/apko.lock.$arch.json" "$lock"
             if [[ -n $changes ]]; then
-              printf '### %s\n\n%s\n\n' "$c" "$changes" >> "$RUNNER_TEMP/body.md"
+              printf '### %s (%s)\n\n%s\n\n' "$c" "$arch" "$changes" >> "$RUNNER_TEMP/body.md"
             fi
           done
           cat "$RUNNER_TEMP/body.md"
@@ -93,7 +100,7 @@ jobs:
         id: pr
         with:
           branch: chore/lock-refresh
-          add-paths: components/*/apko.lock.json
+          add-paths: components/*/apko.lock.*.json
           commit-message: "chore(deps): refresh apko lockfiles"
           title: "chore(deps): refresh apko lockfiles"
           body-path: ${{ runner.temp }}/body.md

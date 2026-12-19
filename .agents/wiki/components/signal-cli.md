@@ -13,7 +13,7 @@ image built from source. Upstream ships no official container image.
 ## Key Facts
 
 - Upstream: `https://github.com/AsamK/signal-cli` (tagged releases `vX.Y.Z`)
-- Configs: `components/signal-cli/{melange.yaml,apko.yaml,apko.lock.json,test.sh}`
+- Configs: `components/signal-cli/{melange.yaml,apko.yaml,apko.lock.<arch>.json,test.sh}`
 - Runtime: jlink-trimmed JDK 25 runtime bundled at `/usr/lib/signal-cli/jre`
 - Default command: `daemon --http 0.0.0.0:8080` (multi-account mode)
 - Health: `GET /api/v1/check` on the HTTP port (use `httpGet` probe)
