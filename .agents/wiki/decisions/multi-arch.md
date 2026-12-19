@@ -45,11 +45,13 @@ signal-cli (below).
   `publish.sh`, so an index is never pushed with a missing arch.
 - **Attestations on the index digest:** cosign signature, one SPDX SBOM per
   arch (predicates name their arch), provenance, and the sources + license
-  notices, which describe the image rather than an arch. `publish.sh` therefore
-  requires `sources.json` and `notices.index.json` to be byte-identical across
-  arches and stages them in `out/<c>/attest/`. A mismatch means the arch locks
-  are out of step (Wolfi built an arch later, or only one was relocked):
-  relock both together.
+  notices, which describe the image rather than an arch. `publish.sh` merges
+  the per-arch manifests (`sources.py merge`, `notices.py merge`) into a sorted
+  union in `out/<c>/attest/`: apko installs packages in a different order per
+  arch, and some packages exist on one arch only (libquadmath is real on
+  x86_64 and an empty stub on aarch64; a package counts as "installs no files"
+  only if it does so on every arch). The first publish on main failed on a
+  "must be identical" check for exactly these reasons.
 - **Cache key** includes the arch (`setup-tools` input `arch`).
 
 ## signal-cli stays x86_64

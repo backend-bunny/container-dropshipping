@@ -18,6 +18,8 @@ render fails otherwise, so an unpinned checkout can't ship.
   sources.py render SBOM IMAGE_TAR OUT_JSON OUT_MD
       IMAGE_TAR is apko's image tarball, searched for bundled-sources.json
       files; pass - to skip.
+  sources.py merge OUT_JSON OUT_MD IN_JSON...
+      Union of per-arch manifests, sorted: install order differs per arch.
 """
 
 import fnmatch
@@ -232,9 +234,35 @@ def render(sbom_path, image_tar, out_json, out_md):
                  "a versioned maven/npm/apk purl, a commit ref or a checksum)")
 
 
+def merge(out_json, out_md, *inputs):
+    """Union of per-arch manifests (one index covers every arch). Install order
+    differs between arches, so the result is sorted."""
+    docs = [json.load(open(path)) for path in inputs]
+    pkgs = {}
+    for doc in docs:
+        for p in doc["packages"]:
+            have = pkgs.setdefault((p["package"], p["version"]), {**p, "sources": []})
+            for s in p["sources"]:
+                if s not in have["sources"]:
+                    have["sources"].append(s)
+    extra = {}
+    for doc in docs:
+        for b in doc["bundled"]:
+            extra.setdefault((b["bundled_in"], b.get("name", ""), b.get("version", ""), b.get("purl", "")), b)
+    pkgs = [pkgs[k] for k in sorted(pkgs)]
+    extra = [extra[k] for k in sorted(extra)]
+    with open(out_json, "w") as f:
+        json.dump({"packages": pkgs, "bundled": extra}, f, indent=2)
+        f.write("\n")
+    with open(out_md, "w") as f:
+        f.write(markdown(pkgs, extra))
+
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
-    if cmd == "render" and len(args) == 4:
+    if cmd == "merge" and len(args) >= 3:
+        merge(*args)
+    elif cmd == "render" and len(args) == 4:
         render(*args)
     else:
         sys.exit(__doc__)
