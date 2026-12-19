@@ -49,6 +49,26 @@ Ours drops apk-tools (runs as 65532, packages go in apko.yaml) and wget
   `OPENSSL_VERSION_NUMBER >= 0x40000000L` guards. Wolfi's 0006/0007 patches
   only restore the deprecated `PROTOCOL_TLSv1*` constants and adjust
   test_ssl. Its FIPS patches (blake2/hmac refusal) are also not applied.
+- **Hardening (OpenSSF compiler options guide, checked 2026-12-19).** Wolfi's
+  gcc ships `openssf-compiler-options` (`/usr/lib/gcc/<triple>/16/openssf.spec`,
+  per arch), which every melange build inherits: `-fhardened` (FORTIFY_SOURCE=3,
+  `_GLIBCXX_ASSERTIONS`, stack-protector-strong, stack-clash, trivial-auto-var-init=zero,
+  PIE, CET `-fcf-protection=full` on x86_64), `-mbranch-protection=standard` on
+  aarch64, `-fzero-init-padding-bits=all`, `-fno-delete-null-pointer-checks`,
+  `-fno-strict-overflow`, `-fno-strict-aliasing`, and the link flags
+  `--as-needed -z noexecstack -z relro -z now`. The recipe adds
+  `-fzero-call-used-regs=used-gpr` (`CFLAGS`). Deliberately **not** applied:
+  `-fstrict-flex-arrays=3` (CPython's trailing `[1]` arrays; needs the full test
+  suite first), `-Wl,-z,nodlopen` (extension modules and embedders `dlopen`),
+  `-fexceptions` (no pthread cancellation) and the warning/`-Werror` options
+  (development-time). The melange `test:` fails if the interpreter, libpython or
+  an extension module loses RELRO, `-z now`, a non-executable stack, PIE, the
+  stack protector or (x86_64) CET; on aarch64 BTI is only reported.
+- **"linker hardening options not enabled by '-fhardened'" warnings** (hundreds per
+  build) come from the `-flto` links, where `lto-wrapper` re-runs gcc with the
+  explicit link options. Reproduced with a one-file `-flto -shared` link; the
+  result still has RELRO + `NOW`, so they are noise (the spec's `*link` flags apply
+  regardless; `-Wno-hardened` in the spec doesn't reach that re-invocation).
 - PGO + LTO make the build slow (tens of minutes on a 4-core runner), and
   CI builds it twice when both components are selected (one job each).
 

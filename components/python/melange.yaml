@@ -51,6 +51,19 @@ environment:
       - zlib-dev
       - zstd-dev
 
+  environment:
+    # Wolfi's gcc applies the OpenSSF hardening guide through its
+    # openssf-compiler-options spec (-fhardened: FORTIFY_SOURCE=3, stack
+    # protector, stack clash, CET/BTI, PIE, relro/now, ...; also no-strict-
+    # overflow/aliasing, noexecstack). This adds what the spec leaves out and
+    # is safe for CPython. Not applied: -fstrict-flex-arrays=3 (CPython's
+    # trailing [1] arrays would need the full test suite), -Wl,-z,nodlopen
+    # (extension modules are dlopen()ed, libpython may be too) and -fexceptions
+    # (CPython never uses pthread cancellation). The "linker hardening options
+    # not enabled by -fhardened" warnings in the log come from the -flto links
+    # and are harmless: the spec's *link flags apply anyway (checked in test:).
+    CFLAGS: -fzero-call-used-regs=used-gpr
+
 pipeline:
   - uses: git-checkout
     with:
@@ -153,7 +166,32 @@ test:
         - busybox
         # Test the APK just built, even when Wolfi's branch snapshot is newer.
         - python-3.15=${{package.full-version}}
+        - binutils
   pipeline:
+    - name: Hardening (OpenSSF compiler options guide)
+      runs: |
+        set -e
+        arch=$(uname -m)
+        fail=0
+        # Files, not pipes: `readelf | grep -q` can die of SIGPIPE under pipefail.
+        for f in /usr/bin/python3.15 /usr/lib/libpython3.15.so.* /usr/lib/python3.15/lib-dynload/*.so; do
+          readelf -hlnd -W "$f" > /tmp/elf.txt
+          chk() { grep -qE "$2" /tmp/elf.txt || { echo "FAIL $1: $f"; fail=1; }; }
+          chk "no RELRO" 'GNU_RELRO'
+          chk "lazy binding (no -z now)" '\(FLAGS_1\).*NOW|BIND_NOW'
+          chk "executable stack" 'GNU_STACK.* RW +0x'
+          case $arch in
+            x86_64) chk "no CET (IBT and SHSTK)" 'x86 feature:.*IBT.*SHSTK|x86 feature:.*SHSTK.*IBT' ;;
+            aarch64) grep -q 'AArch64 feature:.*BTI' /tmp/elf.txt || echo "note: no BTI marking: $f" ;;
+          esac
+        done
+        # The interpreter is a position-independent executable.
+        readelf -h -W /usr/bin/python3.15 > /tmp/elf.txt
+        grep -qE 'Type: +DYN' /tmp/elf.txt || { echo "FAIL not PIE"; fail=1; }
+        # Stack protector in the shared library.
+        readelf --dyn-syms -W /usr/lib/libpython3.15.so.* > /tmp/elf.txt
+        grep -q __stack_chk_fail /tmp/elf.txt || { echo "FAIL no stack protector"; fail=1; }
+        exit $fail
     - name: Version
       runs: |
         set -e

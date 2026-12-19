@@ -318,3 +318,12 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   plus libquadmath being an empty package on aarch64 (`"empty": true`).
   `sources.py merge` / `notices.py merge` now produce a sorted, order-independent
   union, which is what gets attested on the index digest. See [[decisions/multi-arch]].
+
+## [2026-12-19] add | python: hardening audit against the OpenSSF compiler options guide
+
+- Audited the python build: Wolfi's gcc already applies the guide through
+  `openssf-compiler-options` on both arches; measured RELRO/`-z now`/PIE/NX/CET
+  on the built ELF files. Added `-fzero-call-used-regs=used-gpr` and a
+  hardening check in the melange `test:`. The "linker hardening options not
+  enabled by '-fhardened'" warnings are from the `-flto` links and harmless.
+  Details and the options deliberately not applied: [[components/python]].
