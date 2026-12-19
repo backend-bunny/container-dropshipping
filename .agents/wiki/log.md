@@ -308,3 +308,13 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 - Cold arch-keyed caches made every job download its source archives at once;
   GitHub answered `429` to crowdsec-web-ui's. `notices.py` `fetch` now retries
   up to 6 times, honouring `Retry-After` (capped at 120s).
+
+## [2026-12-19] fix | publish: merge per-arch sources/notices instead of requiring identical
+
+- First multi-arch publish on main: tofu-ci and signal-cli published, haproxy,
+  python, python-dev and crowdsec-web-ui failed in `publish.sh` with
+  "sources.json differs between x86_64 and aarch64" (python-dev: notices).
+  Content was equal; only package order differed (install order is per arch),
+  plus libquadmath being an empty package on aarch64 (`"empty": true`).
+  `sources.py merge` / `notices.py merge` now produce a sorted, order-independent
+  union, which is what gets attested on the index digest. See [[decisions/multi-arch]].

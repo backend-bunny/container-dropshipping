@@ -39,22 +39,17 @@ if [[ -n ${DRY_RUN:-} ]]; then
   exit 0
 fi
 
-# The sources and license-notice attestations describe the index, not one
-# arch, so every arch must have produced the same ones (same packages and
-# versions). They are staged in out/<component>/attest. A mismatch means the
-# arches' locks are out of step: refresh them together (lock-refresh).
+# The sources and license-notice attestations describe the index, so they are
+# the union over the arches (install order and arch-only packages such as
+# libquadmath differ), staged with their pages in out/<component>/attest.
 rm -rf "$out/attest" && mkdir -p "$out/attest"
-first=${archs[0]}
-for arch in "${archs[@]:1}"; do
-  for f in sources.json notices.index.json; do
-    if ! cmp -s "$out/$first/$f" "$out/$arch/$f"; then
-      echo "error: $f differs between $first and $arch; relock both arches together" >&2
-      exit 1
-    fi
-  done
+sources=() notices=()
+for arch in "${archs[@]}"; do
+  sources+=("$out/$arch/sources.json")
+  notices+=("$out/$arch/notices.json")
 done
-cp "$out/$first"/{sources.json,sources.md,notices.md,notices.index.json} "$out/attest/"
-cp -r "$out/$first/notices.pages" "$out/attest/notices.pages"
+python3 hack/sources.py merge "$out/attest/sources.json" "$out/attest/sources.md" "${sources[@]}"
+python3 hack/notices.py merge "$out/attest/notices.json" "$out/attest/notices.md" "${notices[@]}"
 
 # Each arch's melange packages were signed with that build's own throwaway key.
 keys=()

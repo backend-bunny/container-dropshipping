@@ -27,6 +27,9 @@ it by name and version, and an APK that installs no files but its own SBOM
 is owed. Those and canonical-only packages are warnings.
 
   notices.py render SOURCES_JSON IMAGE_TAR CACHE_DIR OUT_JSON OUT_MD
+  notices.py merge OUT_JSON OUT_MD IN_JSON...
+      Union of per-arch notices (one index covers every arch), then paginated.
+      A package counts as installing nothing only if it does so on every arch.
   notices.py paginate NOTICES_JSON
   notices.py assemble VERIFIED_INDEX_JSON VERIFIED_PAGES_JSONL OUT_JSON
 """
@@ -410,6 +413,42 @@ def assemble(index_json, pages_jsonl, out_json):
     Path(out_json).write_bytes(data)
 
 
+def merge(out_json, out_md, *inputs):
+    docs = [json.load(open(path)) for path in inputs]
+    merged = {"packages": {}, "bundled": {}}
+    texts = {}
+    for doc in docs:
+        texts.update(doc["texts"])
+        for kind, key in (("packages", lambda p: (p["package"], p["version"])),
+                          ("bundled", lambda b: (b["bundled_in"], b["name"], b["version"]))):
+            for item in doc[kind]:
+                have = merged[kind].setdefault(key(item), {**item, "files": [], "missing": [],
+                                                            "unavailable": [], "_empty": []})
+                have["_empty"].append(bool(item.get("empty")))
+                for field in ("files", "missing", "unavailable"):
+                    have[field] += [x for x in item[field] if x not in have[field]]
+    texts = dict(sorted(texts.items()))
+    out = {"texts": texts}
+    for kind in ("packages", "bundled"):
+        out[kind] = []
+        for key in sorted(merged[kind]):
+            item = merged[kind][key]
+            empty = all(item.pop("_empty"))
+            item.pop("empty", None)
+            # Per-arch order differs; make the merged document order-independent.
+            item["files"].sort(key=lambda f: (f["path"], f["sha256"], f["origin"]))
+            item["missing"].sort()
+            item["unavailable"].sort()
+            out[kind].append({**item, **({"empty": True} if empty else {})})
+    with open(out_json, "w") as f:
+        json.dump({"packages": out["packages"], "bundled": out["bundled"], "texts": texts},
+                  f, separators=(",", ":"))
+        f.write("\n")
+    with open(out_md, "w") as f:
+        f.write(markdown(out))
+    paginate(out_json)
+
+
 def render(sources_json, image_tar, cache_dir, out_json, out_md):
     notices = collect(sources_json, image_tar, cache_dir)
     with open(out_json, "w") as f:
@@ -445,6 +484,8 @@ if __name__ == "__main__":
     try:
         if cmd == "render" and len(args) == 5:
             render(*args)
+        elif cmd == "merge" and len(args) >= 3:
+            merge(*args)
         elif cmd == "paginate" and len(args) == 1:
             paginate(*args)
         elif cmd == "assemble" and len(args) == 3:

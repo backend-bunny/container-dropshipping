@@ -220,6 +220,28 @@ class RenderTests(unittest.TestCase):
         self.assertTrue(notices.installs_nothing(owned["meta"]))
         self.assertFalse(notices.installs_nothing(owned["real"]))
 
+    def test_merge_is_a_sorted_union_over_arches(self):
+        def doc(*packages):
+            return {"packages": [{"package": n, "version": "1", "license": "MIT", "missing": [],
+                                  "unavailable": [], "files": [{"path": "LICENSE", "sha256": "a", "origin": "x"}][:0 if e else 1],
+                                  **({"empty": True} if e else {})} for n, e in packages],
+                    "bundled": [], "texts": {"a": "text"}}
+        x = self.tmp_path("x.json", doc(("b", False), ("quad", False), ("a", False)))
+        y = self.tmp_path("y.json", doc(("a", False), ("quad", True)))
+        out = Path(self.tmp.name) / "merged.json"
+        notices.merge(out, Path(self.tmp.name) / "merged.md", x, y)
+        merged = json.loads(out.read_text())["packages"]
+        self.assertEqual([p["package"] for p in merged], ["a", "b", "quad"])
+        # Installs nothing on one arch only: still owes its notices.
+        self.assertNotIn("empty", merged[2])
+        notices.merge(Path(self.tmp.name) / "again.json", Path(self.tmp.name) / "again.md", y, x)
+        self.assertEqual(out.read_bytes(), (Path(self.tmp.name) / "again.json").read_bytes())
+
+    def tmp_path(self, name, data):
+        path = Path(self.tmp.name) / name
+        path.write_text(json.dumps(data))
+        return path
+
 
 if __name__ == "__main__":
     unittest.main()
