@@ -308,3 +308,12 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 - Cold arch-keyed caches made every job download its source archives at once;
   GitHub answered `429` to crowdsec-web-ui's. `notices.py` `fetch` now retries
   up to 6 times, honouring `Retry-After` (capped at 120s).
+
+## [2026-12-19] add | python: hardening audit against the OpenSSF compiler options guide
+
+- Audited the python build: Wolfi's gcc already applies the guide through
+  `openssf-compiler-options` on both arches; measured RELRO/`-z now`/PIE/NX/CET
+  on the built ELF files. Added `-fzero-call-used-regs=used-gpr` and a
+  hardening check in the melange `test:`. The "linker hardening options not
+  enabled by '-fhardened'" warnings are from the `-flto` links and harmless.
+  Details and the options deliberately not applied: [[components/python]].
