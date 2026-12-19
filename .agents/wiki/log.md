@@ -302,5 +302,9 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   `LicenseRef-scancode-ietf`, no SPDX text, no source). `hack/notices.py`
   fails with "no license text at all for: PQC-RFC-10024", so every build of a
   component with openssl (haproxy, python, ...) fails at the notices step.
-  Independent of arm64; **open**: needs a decision on how notices treat
-  license-only metapackages.
+  Independent of arm64. Fixed in `hack/notices.py`: an APK whose only files are
+  its own SBOM under `var/lib/db/sbom/` (read from the image's apk db) owes no
+  notice, so it is accepted with a warning and marked `"empty": true`.
+- Cold arch-keyed caches made every job download its source archives at once;
+  GitHub answered `429` to crowdsec-web-ui's. `notices.py` `fetch` now retries
+  up to 6 times, honouring `Retry-After` (capped at 120s).

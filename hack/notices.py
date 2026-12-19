@@ -22,7 +22,9 @@ that, so this gathers it next to the image (publish attests it):
 Texts are stored once, keyed by SHA256. render fails if something ends up
 with no text at all. The one exception is a bundled entry with license
 NOASSERTION (upstream declares none) and a "note": the component reviewed
-it by name and version. Those and canonical-only packages are warnings.
+it by name and version, and an APK that installs no files but its own SBOM
+(a metapackage such as Wolfi's PQC-*): nothing is distributed, so no notice
+is owed. Those and canonical-only packages are warnings.
 
   notices.py render SOURCES_JSON IMAGE_TAR CACHE_DIR OUT_JSON OUT_MD
   notices.py paginate NOTICES_JSON
@@ -82,16 +84,20 @@ def fetch(url, cache_dir):
     if not os.path.exists(path):
         os.makedirs(cache_dir, exist_ok=True)
         req = urllib.request.Request(url, headers={"User-Agent": "container-dropshipping-notices"})
-        for attempt in range(3):
+        for attempt in range(6):
             try:
                 with urllib.request.urlopen(req, timeout=300) as resp, open(path + ".part", "wb") as f:
                     while chunk := resp.read(1 << 20):
                         f.write(chunk)
                 break
             except OSError as e:
-                if getattr(e, "code", None) == 404 or attempt == 2:
+                if getattr(e, "code", None) == 404 or attempt == 5:
                     raise
-                time.sleep(5 * (attempt + 1))
+                # GitHub rate-limits archive downloads (429) when many jobs
+                # start with cold caches: honour Retry-After, capped.
+                retry_after = getattr(e, "headers", None) and e.headers.get("Retry-After", "")
+                wait = int(retry_after) if (retry_after or "").isdigit() else 10 * (attempt + 1)
+                time.sleep(min(wait, 120))
         os.replace(path + ".part", path)
     return path
 
@@ -214,11 +220,35 @@ def harvest(url, checksum, texts, cache_dir, files, unavailable):
         files.append({"path": name, "sha256": texts.add(data), "origin": url})
 
 
+def apk_files(image_tar):
+    """{package: set of installed file paths} from the image's apk database."""
+    if image_tar == "-":
+        return {}
+    db = next((d for _, d in image_files(
+        image_tar, lambda p: p in ("usr/lib/apk/db/installed", "lib/apk/db/installed"))), b"")
+    owned, name, directory = {}, None, ""
+    for line in db.decode("utf-8", "replace").splitlines():
+        if line.startswith("P:"):
+            name = line[2:]
+            owned[name] = set()
+        elif line.startswith("F:"):
+            directory = line[2:]
+        elif line.startswith("R:") and name:
+            owned[name].add(f"{directory}/{line[2:]}" if directory else line[2:])
+    return owned
+
+
+def installs_nothing(files):
+    """A package whose only files are its SBOM under var/lib/db/sbom/."""
+    return all(f.startswith("var/lib/db/sbom/") for f in files)
+
+
 def collect(sources_json, image_tar, cache_dir):
     with open(sources_json) as f:
         manifest = json.load(f)
     texts = Texts(cache_dir)
 
+    owned = apk_files(image_tar)
     packages = []
     for p in manifest["packages"]:
         files, unavailable = [], []
@@ -227,7 +257,8 @@ def collect(sources_json, image_tar, cache_dir):
                 harvest(s["archive"], s.get("checksum"), texts, cache_dir, files, unavailable)
         canonical, missing = texts.spdx(p["license"])
         packages.append({**{k: p[k] for k in ("package", "version", "license")},
-                         "files": files + canonical, "missing": missing, "unavailable": unavailable})
+                         "files": files + canonical, "missing": missing, "unavailable": unavailable,
+                         **({"empty": True} if p["package"] in owned and installs_nothing(owned[p["package"]]) else {})})
 
     # Files the bundled parts need from the image: jars and jre/legal/.
     bundled = manifest.get("bundled", [])
@@ -271,6 +302,8 @@ def markdown(notices):
     rows += [(f"`{b['name']}` (in `{b['bundled_in']}`)", b) for b in notices["bundled"]]
     for label, p in rows:
         upstream = ", ".join(f"`{f['path']}`" for f in p["files"] if f["origin"] != "spdx")
+        if p.get("empty"):
+            upstream = upstream or "installs no files"
         canonical = ", ".join(f["path"].removeprefix("spdx:") for f in p["files"] if f["origin"] == "spdx")
         lines.append(f"| {label} | {p['license'] or '?'} | {upstream or '⚠ none'} | {canonical} |")
     return "\n".join(lines) + "\n"
@@ -394,12 +427,14 @@ def render(sources_json, image_tar, cache_dir, out_json, out_md):
             print(f"  warning: {name}: source archive gone (404): {url}", file=sys.stderr)
         if p["missing"]:
             print(f"  warning: {name}: no SPDX text for {', '.join(p['missing'])}", file=sys.stderr)
-        if reviewed(p):
+        if p.get("empty"):
+            print(f"  warning: {name}: installs no files, no notice needed", file=sys.stderr)
+        elif reviewed(p):
             print(f"  warning: {name}: upstream declares no license ({p['note']})", file=sys.stderr)
         elif not any(f["origin"] != "spdx" for f in p["files"]):
             print(f"  warning: {name}: canonical text only, no upstream notice", file=sys.stderr)
     empty = [p.get("package") or p.get("name") for p in items
-             if not p["files"] and not reviewed(p)]
+             if not p["files"] and not reviewed(p) and not p.get("empty")]
     if empty:
         sys.exit(f"error: no license text at all for: {', '.join(empty)}")
     paginate(out_json)

@@ -207,6 +207,19 @@ class RenderTests(unittest.TestCase):
         self.render()
         self.assertEqual(json.loads(self.out_json.read_text()), self.data)
 
+    def test_package_installing_nothing_is_accepted(self):
+        self.data["packages"][0].update(files=[], empty=True)
+        self.render()
+        self.assertEqual(json.loads(self.out_json.read_text()), self.data)
+
+    def test_apk_files_detects_sbom_only_packages(self):
+        db = (b"P:meta\nF:var/lib/db/sbom\nR:meta-1.spdx.json\n\n"
+              b"P:real\nF:usr/bin\nR:tool\nF:var/lib/db/sbom\nR:real-1.spdx.json\n")
+        with patch.object(notices, "image_files", return_value=iter([("usr/lib/apk/db/installed", db)])):
+            owned = notices.apk_files("image.tar")
+        self.assertTrue(notices.installs_nothing(owned["meta"]))
+        self.assertFalse(notices.installs_nothing(owned["real"]))
+
 
 if __name__ == "__main__":
     unittest.main()
