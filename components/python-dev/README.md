@@ -16,7 +16,7 @@ follows the symlink). Renovate updates only the real file.
 | Contents | Source |
 |----------|--------|
 | `python` 3.15.2 + headers (`python-3.15-dev`) | built here with melange |
-| `pip`, `setuptools` (py3.15-*), `uv`, `git`, `bash`, busybox, `build-base` (gcc, make, pkgconf) | Wolfi, versions fixed by `apko.lock.json` |
+| `pip`, `setuptools` (py3.15-*), `uv`, `git`, `bash`, busybox, `build-base` (gcc, make, pkgconf) | Wolfi, versions fixed by `apko.lock.<arch>.json` |
 
 ## Exception: toolbox, not distroless
 

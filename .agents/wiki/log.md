@@ -285,3 +285,22 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 
 - Update to the pinned 2026.12.5 release and include the reviewed weekly
   Wolfi locks to resolve the missing `wolfi-openssl-cbom` dependency.
+
+## [2026-12-19] add | arm64 (aarch64) images
+
+- Every component ships `x86_64` + `aarch64` except signal-cli (libsignal JNI is
+  x86_64-only upstream). Native builds on `ubuntu-26.04-arm`, per-arch
+  `apko.lock.<arch>.json` (renamed from `apko.lock.json`), `hack/matrix.sh`,
+  build matrix in `ci`/`publish`/`lock-refresh`, per-component multi-arch
+  `apko publish`, per-arch SBOM attestations. See [[decisions/multi-arch]].
+- x86_64 locks regenerated (apko.yaml changed, so the config checksum did);
+  haproxy's aarch64 lock generated locally. The other aarch64 locks need an
+  arm64 host (melange builds the `@local` packages): take them from a
+  `lock-refresh` run.
+- Relocking pulled in today's Wolfi: openssl now depends on empty metapackages
+  `PQC-MLDSA/-MLKEM/-SLHDSA/-RFC-10024` (`PQC-RFC-10024` is
+  `LicenseRef-scancode-ietf`, no SPDX text, no source). `hack/notices.py`
+  fails with "no license text at all for: PQC-RFC-10024", so every build of a
+  component with openssl (haproxy, python, ...) fails at the notices step.
+  Independent of arm64; **open**: needs a decision on how notices treat
+  license-only metapackages.

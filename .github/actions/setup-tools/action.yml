@@ -9,6 +9,9 @@ inputs:
   component:
     description: Component whose build cache to restore and save (optional).
     default: ""
+  arch:
+    description: Architecture being built (x86_64, aarch64); caches are per arch.
+    default: ""
 
 runs:
   using: composite
@@ -27,7 +30,7 @@ runs:
         sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
         devbox run -- bwrap --unshare-user --bind / / true
 
-    # Keyed on melange.yaml and the apko lock: an upstream bump or a lock
+    # Keyed on arch, melange.yaml and the apko locks: an upstream bump or a lock
     # refresh starts from the previous cache (restore-keys) and saves a new
     # entry, including newly downloaded source archives (hack/notices.py).
     # PR runs can read main's caches but only write their own, so PRs can't
@@ -36,5 +39,5 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .cache
-        key: melange-${{ inputs.component }}-${{ hashFiles(format('components/{0}/melange.yaml', inputs.component), format('components/{0}/apko.lock.json', inputs.component)) }}
-        restore-keys: melange-${{ inputs.component }}-
+        key: melange-${{ inputs.component }}-${{ inputs.arch }}-${{ hashFiles(format('components/{0}/melange.yaml', inputs.component), format('components/{0}/apko.lock.{1}.json', inputs.component, inputs.arch)) }}
+        restore-keys: melange-${{ inputs.component }}-${{ inputs.arch }}-

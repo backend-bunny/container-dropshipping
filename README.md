@@ -20,7 +20,8 @@ keyless cosign, published to GHCR.
 | [`python`](components/python/README.md) | `ghcr.io/backend-bunny/python` | Python 3.15 runtime, CPython built from the release tag | no (distroless) |
 | [`python-dev`](components/python-dev/README.md) | `ghcr.io/backend-bunny/python-dev` | Same Python + pip, uv, setuptools, git and a C toolchain, for building venvs | yes (toolbox exception) |
 
-Every image runs as uid/gid **65532** and is built for `x86_64` only.
+Every image runs as uid/gid **65532** and is built for `x86_64` and `aarch64` (arm64), except `signal-cli`, which is
+`x86_64` only (upstream's libsignal native library has no arm64 build).
 
 Tags: the upstream version (`1.13.1`), `<version>-<YYYYMMDD>` and
 `sha-<commit>`. **Pin by digest.**
@@ -50,23 +51,24 @@ gh attestation verify "oci://$IMAGE" --owner backend-bunny
 components/<name>/melange.yaml ──melange──▶ APKs signed with a throwaway key
                                                    │
 components/<name>/apko.yaml ─┐                     ▼
-components/<name>/apko.lock.json ──apko build --lockfile──▶ image + SBOM
+components/<name>/apko.lock.<arch>.json ──apko build --lockfile──▶ image + SBOM
+                                    (native runner per arch)
                                                    │
-                     (main only) apko publish ─▶ cosign sign + attest
+            (main only) apko publish, all archs ─▶ one index ─▶ cosign sign + attest
 ```
 
 - **Ephemeral melange keys:** each build runs `melange keygen`, signs the APKs,
   deletes the private key, and gives apko the public half. No key is stored
   anywhere. Image trust comes from cosign.
 - **Workflows:** `ci` (PRs: build + test + lock check for changed components,
-  `contents: read` only), `publish` (push to `main`: build, test, push, sign,
-  attest), `lock-refresh` (weekly: open a PR with new lockfiles).
+  `contents: read` only), `publish` (push to `main`: build and test each arch,
+  then push one multi-arch index, sign, attest), `lock-refresh` (weekly: open a PR with new lockfiles).
 - Components are discovered from `components/*/apko.yaml`: adding a
   component means adding a directory.
 
 ## Lockfiles and refreshes
 
-Each component commits `apko.lock.json`, and every build uses it, so a given
+Each component commits one `apko.lock.<arch>.json` per architecture, and every build uses its arch's, so a given
 commit installs exactly the reviewed Wolfi package versions and checksums.
 
 - The lock covers **Wolfi packages only**. Packages built here by melange are
@@ -74,7 +76,9 @@ commit installs exactly the reviewed Wolfi package versions and checksums.
   time they are merged in fresh. See
   [the wiki](.agents/wiki/troubleshooting/apko-lockfile-local-packages.md).
 - CI fails if `apko.yaml` changed without a relock, or if the packages it
-  resolves no longer match the lock. Fix: `task lock -- <name>` in the same PR.
+  resolves no longer match the lock. Fix: `task lock -- <name>` in the same PR
+  (it locks the host's arch; the other arch's lock comes from a `lock-refresh`
+  run, artifact `lock-<name>-<arch>`).
 - `lock-refresh` runs every Monday (and on demand). It re-locks every
   component and opens or updates **one** PR, `chore/lock-refresh`, listing the
   package bumps. It then dispatches `ci` on that branch (PRs pushed with

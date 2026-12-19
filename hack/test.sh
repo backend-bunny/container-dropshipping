@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Load out/<component>/image.tar into Docker and run components/<component>/test.sh
-# against it. The component's upstream version is passed as $VERSION.
+# Load out/<component>/<arch>/image.tar (arch: $ARCH, default this machine's)
+# into Docker and run components/<component>/test.sh against it. The image
+# runs natively, so test each arch on a host of that arch. The component's
+# upstream version is passed as $VERSION.
 # Usage: hack/test.sh <component>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -8,11 +10,12 @@ source hack/lib.sh
 
 c=${1:?usage: hack/test.sh <component>}
 dir=$(component_dir "$c")
+tar=out/$c/$ARCH/image.tar
 
 # apko may suffix the tag (e.g. ":build-amd64"), so use the name docker reports.
-image=$(docker load --input "out/$c/image.tar" | sed -n 's/^Loaded image: //p' | head -n1)
+image=$(docker load --input "$tar" | sed -n 's/^Loaded image: //p' | head -n1)
 if [[ -z $image ]]; then
-  echo "FAIL: docker load reported no image for out/$c/image.tar" >&2
+  echo "FAIL: docker load reported no image for $tar" >&2
   exit 1
 fi
 echo "testing $image"

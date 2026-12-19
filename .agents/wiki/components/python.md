@@ -11,8 +11,8 @@ CPython 3.15 as two images modelled on Chainguard's `python:latest` and
 
 ## Key Facts
 
-- Configs: `components/python/{melange.yaml,apko.yaml,apko.lock.json,test.sh}`
-  and `components/python-dev/{apko.yaml,apko.lock.json,test.sh}`;
+- Configs: `components/python/{melange.yaml,apko.yaml,apko.lock.<arch>.json,test.sh}`
+  and `components/python-dev/{apko.yaml,apko.lock.<arch>.json,test.sh}`;
   `components/python-dev/melange.yaml` is a **symlink** to python's.
 - CPython **3.15.3** from tag `v3.15.3` (`expected-commit: 3c3c05ec…`, the
   peeled commit of the annotated tag, same form Renovate writes for tofu).

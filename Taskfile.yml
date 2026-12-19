@@ -2,6 +2,7 @@ version: "3"
 
 # Same scripts as CI (hack/*.sh), same devbox-pinned tools. Run inside
 # `devbox shell`, or prefix: `devbox run -- task build -- tofu-ci`.
+# Builds are native to this host's arch (ARCH=aarch64|x86_64 to override).
 
 vars:
   COMPONENT: "{{.CLI_ARGS}}"
@@ -40,16 +41,18 @@ tasks:
       - DRY_RUN=1 hack/publish.sh {{.COMPONENT}}
 
   lock:
-    desc: "Regenerate components/<component>/apko.lock.json (task lock -- <component>)"
+    desc: "Regenerate components/<component>/apko.lock.<arch>.json for this host's arch (task lock -- <component>)"
     preconditions: *preconditions
     cmd: hack/lock.sh {{.COMPONENT}}
 
   lock:all:
-    desc: Regenerate every component's apko.lock.json
-    cmds:
-      - for: { var: COMPONENTS }
-        task: lock
-        vars: { COMPONENT: "{{.ITEM}}" }
+    desc: Regenerate every component's lock for this host's arch
+    cmd: |
+      arch=${ARCH:-$(uname -m)}
+      for c in {{.COMPONENTS | catLines}}; do
+        grep -qx "  - $arch" "components/$c/apko.yaml" || { echo "skip $c: no $arch"; continue; }
+        hack/lock.sh "$c"
+      done
 
   discover:
     desc: "List components changed since a base ref (task discover -- origin/main)"

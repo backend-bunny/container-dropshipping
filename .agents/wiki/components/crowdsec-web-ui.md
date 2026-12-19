@@ -12,7 +12,7 @@ built from source with melange on Wolfi `nodejs-24`. Distroless.
 
 ## Key Facts
 
-- Configs: `components/crowdsec-web-ui/{melange.yaml,apko.yaml,apko.lock.json,test.sh,README.md}`.
+- Configs: `components/crowdsec-web-ui/{melange.yaml,apko.yaml,apko.lock.<arch>.json,test.sh,README.md}`.
 - Version **2026.12.5** (CalVer tags without `v`), `expected-commit:
   17b7046b…`. Renovate: `datasource=github-tags`, default semver versioning
   (`2026.11.3` parses as semver). Upstream releases nearly daily (3 releases

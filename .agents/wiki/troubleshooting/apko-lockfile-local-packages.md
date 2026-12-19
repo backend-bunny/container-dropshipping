@@ -49,7 +49,7 @@ be stale on every PR.
 
 - **Committed lock = Wolfi packages only** (`hack/lockfile.py strip`).
 - **Build:** melange build → `apko lock` fresh → `hack/lockfile.py merge`
-  writes `out/<c>/build.lock.json` = fresh local entries + committed Wolfi
+  writes `out/<c>/<arch>/build.lock.json` = fresh local entries + committed Wolfi
   entries, in fresh install order. It fails if `apko.yaml`'s checksum differs
   from the lock's, or the Wolfi package-name sets differ. That check is ours,
   because apko silently drops packages missing from a lock.

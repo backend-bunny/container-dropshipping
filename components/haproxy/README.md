@@ -8,7 +8,7 @@ Image: `ghcr.io/backend-bunny/haproxy` (pin by digest).
 ## Build
 
 - No melange: Wolfi's `haproxy-3.4-nocaps` package, pinned by
-  `apko.lock.json`. The weekly lock-refresh PR is how 3.4.x patch releases
+  `apko.lock.<arch>.json`. The weekly lock-refresh PR is how 3.4.x patch releases
   arrive.
 - The `-nocaps` variant is used on purpose. Plain `haproxy-3.4` sets the
   `cap_net_bind_service` file capability, so exec fails with `EPERM` when the

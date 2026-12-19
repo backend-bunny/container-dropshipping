@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Split apko lockfiles into a committed Wolfi part and a per-build local part.
 
+Locks are per architecture (components/<c>/apko.lock.<arch>.json): each is
+generated, and each build runs, natively on a host of that arch.
+
 `apko lock` records every package with its signature/control/data checksums,
 and `apko build --lockfile` enforces the control hash. For packages melange
 builds here (`@local`), that hash changes on every commit (melange records the
@@ -18,6 +21,10 @@ apko.yaml and its lock is caught.
       Write a build lock: FRESH's local packages + COMMITTED's Wolfi packages.
       Fails if CONFIG changed since COMMITTED was generated, or if the set of
       Wolfi packages FRESH resolves differs from COMMITTED's.
+  lockfile.py combine OUT LOCK...
+      Write one multi-arch lock for `apko publish --arch a,b` from the
+      per-arch build locks. Fails unless all share the config checksum and
+      none covers an arch twice.
   lockfile.py diff OLD NEW
       Print a Markdown list of package changes between two locks.
   lockfile.py version LOCK PACKAGE
@@ -93,6 +100,23 @@ def merge(committed_path, fresh_path, config_path, out_path):
         print(f"  {source:5} {p['name']}={p['version']}")
 
 
+def combine(out_path, *lock_paths):
+    locks = [load(path) for path in lock_paths]
+    combined = locks[0]
+    seen = set()
+    packages = []
+    for path, lock in zip(lock_paths, locks):
+        if lock["config"]["checksum"] != combined["config"]["checksum"]:
+            sys.exit(f"error: {path} was locked from a different apko.yaml than {lock_paths[0]}")
+        archs = {p["architecture"] for p in lock["contents"]["packages"]}
+        if archs & seen:
+            sys.exit(f"error: {path} repeats architecture(s) {sorted(archs & seen)}")
+        seen |= archs
+        packages += lock["contents"]["packages"]
+    combined["contents"]["packages"] = packages
+    dump(combined, out_path)
+
+
 def diff(old_path, new_path):
     def versions(path):
         try:
@@ -128,6 +152,8 @@ if __name__ == "__main__":
         strip(*args)
     elif cmd == "merge" and len(args) == 4:
         merge(*args)
+    elif cmd == "combine" and len(args) >= 2:
+        combine(*args)
     elif cmd == "diff" and len(args) == 2:
         diff(*args)
     elif cmd == "version" and len(args) == 2:

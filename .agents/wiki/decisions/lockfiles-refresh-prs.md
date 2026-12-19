@@ -18,8 +18,9 @@ commit can ship different packages that no one reviewed. We want:
 
 ## Decision
 
-- Each component commits `apko.lock.json` next to `apko.yaml`. Every build
-  uses `apko build --lockfile`.
+- Each component commits one `apko.lock.<arch>.json` per architecture next to
+  `apko.yaml` (see [[decisions/multi-arch]]). Every build uses
+  `apko build --lockfile` with its arch's lock.
 - **The committed lock contains Wolfi packages only.** melange-built `@local`
   packages are merged in at build time (`hack/lockfile.py merge`), because
   their control hash changes every commit. Details:
@@ -71,7 +72,7 @@ its own PR.
 Renovate has no apko manager yet. **We are waiting on
 [renovatebot/renovate#38142](https://github.com/renovatebot/renovate/pull/38142)**
 (draft, open since 2025-09), which adds an `apk` datasource and an `apko`
-manager that also updates `apko.lock.json`. When it lands, check:
+manager that also updates `apko.lock.<arch>.json`. When it lands, check:
 
 1. how it relocks configs with `@local` repositories. `apko lock` fails
    ("nothing provides …") unless the melange-built APKs exist, and
