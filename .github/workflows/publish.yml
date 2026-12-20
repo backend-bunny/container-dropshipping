@@ -56,6 +56,10 @@ jobs:
           component: ${{ matrix.component }}
           arch: ${{ matrix.arch }}
       - name: Build (melange + apko from lockfile)
+        env:
+          # Read-only token for hack/notices.py: anonymous GitHub archive
+          # downloads are rate-limited (429, redirect loops) on cold caches.
+          GITHUB_TOKEN: ${{ github.token }}
         run: devbox run -- hack/build.sh "$COMPONENT"
       - name: Test image
         run: devbox run -- hack/test.sh "$COMPONENT"

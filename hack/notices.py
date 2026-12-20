@@ -46,6 +46,7 @@ import sys
 import tarfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
@@ -81,15 +82,39 @@ POM_LICENSES = [
 ]
 
 
+class SameHostAuth(urllib.request.HTTPRedirectHandler):
+    """Don't forward the token to the host a redirect points at."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new and urllib.parse.urlparse(newurl).netloc != urllib.parse.urlparse(req.full_url).netloc:
+            new.headers.pop("Authorization", None)
+        return new
+
+
+def request_for(url):
+    """GitHub's anonymous archive downloads (codeload) are rate-limited hard: a
+    cold-cache CI job gets 429s and redirect loops. With a token, fetch the same
+    tree through the API instead (limits per token, not per runner IP)."""
+    headers = {"User-Agent": "container-dropshipping-notices"}
+    token = os.environ.get("GITHUB_TOKEN")
+    m = re.fullmatch(r"https://github\.com/([^/]+)/([^/]+)/archive/(.+)\.tar\.gz", url)
+    if token and m:
+        headers["Authorization"] = f"Bearer {token}"
+        url = f"https://api.github.com/repos/{m.group(1)}/{m.group(2)}/tarball/{m.group(3)}"
+    return urllib.request.Request(url, headers=headers)
+
+
 def fetch(url, cache_dir):
     """Download url once; the cache key is the URL (all inputs are pinned)."""
     path = os.path.join(cache_dir, hashlib.sha256(url.encode()).hexdigest())
     if not os.path.exists(path):
         os.makedirs(cache_dir, exist_ok=True)
-        req = urllib.request.Request(url, headers={"User-Agent": "container-dropshipping-notices"})
+        req = request_for(url)
+        opener = urllib.request.build_opener(SameHostAuth)
         for attempt in range(6):
             try:
-                with urllib.request.urlopen(req, timeout=300) as resp, open(path + ".part", "wb") as f:
+                with opener.open(req, timeout=300) as resp, open(path + ".part", "wb") as f:
                     while chunk := resp.read(1 << 20):
                         f.write(chunk)
                 break

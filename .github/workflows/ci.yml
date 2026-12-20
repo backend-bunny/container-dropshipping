@@ -58,6 +58,10 @@ jobs:
       - name: Test notice rendering
         run: devbox run -- python3 -B -m unittest discover -s hack -p 'test_*.py'
       - name: Build (melange + apko from lockfile)
+        env:
+          # Read-only token for hack/notices.py: anonymous GitHub archive
+          # downloads are rate-limited (429, redirect loops) on cold caches.
+          GITHUB_TOKEN: ${{ github.token }}
         run: devbox run -- hack/build.sh "$COMPONENT"
       - name: Source manifest and license notices summary
         run: |
