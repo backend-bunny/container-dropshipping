@@ -338,4 +338,11 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   PR 55: a ~1-in-12 nondeterministic failure of `apko lock`, not tied to a
   version. `fresh_lock` retries. See [[components/python]].
 - Also seen once: crowdsec-web-ui aarch64 `notices.py` got a GitHub 302 redirect
-  loop for the nodejs/node archive; the next run passed. Not changed.
+  loop for the nodejs/node archive. It then failed again on PR 61 (x86_64): the
+  archive is new since the lock refresh, a failed job never saves its cache, so
+  every run re-downloads it anonymously from codeload, which answers 429 or
+  redirect loops (reproduced: 429 from a home IP). `notices.py` now fetches
+  `github.com/<o>/<r>/archive/<ref>.tar.gz` through
+  `api.github.com/repos/<o>/<r>/tarball/<ref>` when `GITHUB_TOKEN` is set
+  (read-only `github.token`, passed to the build step in ci and publish, not
+  forwarded across redirects). node's 124 MiB archive: 20 s locally.
