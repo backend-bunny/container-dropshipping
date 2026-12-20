@@ -1,0 +1,77 @@
+package:
+  # Not in Wolfi. Upstream's own image is a FROM scratch copy of its release
+  # binary; this one is built from the tag with Wolfi's Go instead.
+  name: vault-plugin-secrets-gitlab
+  epoch: 0
+  description: "Vault/OpenBao secrets plugin for GitLab access tokens, built from the upstream release tag"
+  copyright:
+    - license: MIT
+    # HashiCorp libraries compiled into the binary (vault/sdk, vault/api,
+    # go-plugin, go-multierror, go-retryablehttp, ...), all file-level copyleft.
+    - license: MPL-2.0
+  # Keep version last and vars.expected-commit right below it: Renovate's
+  # regex must match both in one span to bump them together.
+  # renovate: datasource=github-tags depName=ilijamt/vault-plugin-secrets-gitlab
+  version: "0.12.1"
+vars:
+  expected-commit: 91d81c05a769fa69ef2210b77f51ab9b5338c3b5
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - git
+      # Must satisfy the `go` directive in upstream's go.mod (1.26.3 for v0.12.1).
+      - go-1.26
+  environment:
+    CGO_ENABLED: "0"
+    # Never download a toolchain inside the sandbox; fail if go-1.26 is too old.
+    GOTOOLCHAIN: local
+    # melange mounts --cache-dir here; CI persists it between runs.
+    GOMODCACHE: /var/cache/melange/gomodcache
+    GOCACHE: /var/cache/melange/gocache
+
+pipeline:
+  - uses: git-checkout
+    with:
+      repository: https://github.com/ilijamt/vault-plugin-secrets-gitlab
+      tag: v${{package.version}}
+      expected-commit: ${{vars.expected-commit}}
+  - name: Build
+    runs: |
+      set -e
+      # Same flags as upstream's .goreleaser.yaml. BuildDate is the commit
+      # date (goreleaser uses the build time), so rebuilds are reproducible.
+      date=$(git log -1 --format=%cI)
+      go build -mod=readonly -trimpath \
+        -ldflags "-s -w \
+          -X 'github.com/ilijamt/vault-plugin-secrets-gitlab.Version=v${{package.version}}' \
+          -X 'github.com/ilijamt/vault-plugin-secrets-gitlab.FullCommit=${{vars.expected-commit}}' \
+          -X 'github.com/ilijamt/vault-plugin-secrets-gitlab.BuildDate=$date'" \
+        -o plugin ./cmd/vault-plugin-secrets-gitlab
+      # OpenBao's OCI plugin contract (upstream's image does the same): the
+      # binary sits at the image root, named like the `binary_name` setting.
+      install -Dm755 plugin "${{targets.destdir}}/vault-plugin-secrets-gitlab"
+
+test:
+  environment:
+    contents:
+      packages:
+        - busybox
+  pipeline:
+    - runs: |
+        set -e
+        test -x /vault-plugin-secrets-gitlab
+        # Run outside Vault, a plugin refuses to start and says so.
+        rc=0
+        out=$(/vault-plugin-secrets-gitlab 2>&1) || rc=$?
+        test "$rc" = 1
+        echo "$out" | grep -q "This binary is a plugin"
+        # The ldflags landed in the binary.
+        grep -aq "v${{package.version}}" /vault-plugin-secrets-gitlab
+        grep -aq "${{vars.expected-commit}}" /vault-plugin-secrets-gitlab

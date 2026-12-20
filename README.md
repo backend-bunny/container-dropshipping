@@ -17,6 +17,7 @@ keyless cosign, published to GHCR.
 | [`signal-cli`](components/signal-cli/README.md) | `ghcr.io/backend-bunny/signal-cli` | Signal messenger CLI / JSON-RPC daemon | no (distroless) |
 | [`haproxy`](components/haproxy/README.md) | `ghcr.io/backend-bunny/haproxy` | HAProxy 3.4 LTS load balancer (Wolfi package, no melange) | no (distroless) |
 | [`crowdsec-web-ui`](components/crowdsec-web-ui/README.md) | `ghcr.io/backend-bunny/crowdsec-web-ui` | CrowdSec Web UI (alerts, decisions, allowlists), built from source on Node.js 24 | no (distroless) |
+| [`vault-plugin-secrets-gitlab`](components/vault-plugin-secrets-gitlab/README.md) | `ghcr.io/backend-bunny/vault-plugin-secrets-gitlab` | OpenBao/Vault GitLab access-token secrets plugin, for OpenBao's OCI plugin loading | no (distroless) |
 | [`python`](components/python/README.md) | `ghcr.io/backend-bunny/python` | Python 3.15 runtime, CPython built from the release tag | no (distroless) |
 | [`python-dev`](components/python-dev/README.md) | `ghcr.io/backend-bunny/python-dev` | Same Python + pip, uv, setuptools, git and a C toolchain, for building venvs | yes (toolbox exception) |
 

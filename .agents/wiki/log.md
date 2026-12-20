@@ -346,3 +346,17 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   `api.github.com/repos/<o>/<r>/tarball/<ref>` when `GITHUB_TOKEN` is set
   (read-only `github.token`, passed to the build step in ci and publish, not
   forwarded across redirects). node's 124 MiB archive: 20 s locally.
+
+## [2026-12-20] add | vault-plugin-secrets-gitlab; arm64 index variant
+
+- New component `vault-plugin-secrets-gitlab` 0.12.1 (OpenBao OCI plugin), x86_64
+  + aarch64. Go from the tag with Wolfi `go-1.26`, one static binary at
+  `/vault-plugin-secrets-gitlab` (upstream's own OCI image layout, so OpenBao's
+  `plugin` block works with our image name). Verified: melange test, image
+  smoke test, and the binary registered and mounted in an OpenBao 2.6 dev
+  server. The aarch64 lock was resolved from the Wolfi aarch64 index with the
+  `@local` package left out (it is stripped from committed locks anyway); CI's
+  `lockfile.py merge` checks it. See [[components/vault-plugin-secrets-gitlab]].
+- `publish.sh` now rewrites the index so arm64 entries carry `variant: v8`
+  (OpenBao wouldn't match apko's variant-less `linux/arm64`). Applies to all
+  components. See [[decisions/multi-arch]].
