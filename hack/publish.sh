@@ -66,6 +66,18 @@ apko publish "$dir/apko.yaml" "${refs[@]}" \
   "${keys[@]}" "${annotations[@]}" \
   --sbom=false --image-refs "$out/image-refs"
 
+# apko labels arm64 images `linux/arm64` with no variant, which runtimes asking
+# for `linux/arm64/v8` (OpenBao's OCI plugin loader) don't match. Re-push the
+# index with the variant; manifests and layers are unchanged. Only the index
+# is rewritten, so this must happen before its digest is read and signed.
+if printf '%s\n' "${archs[@]}" | grep -qx aarch64; then
+  mapfile -d '' -t create_args < <(docker buildx imagetools inspect "${refs[0]}" --raw \
+    | python3 hack/index_variant.py)
+  tags=()
+  for ref in "${refs[@]}"; do tags+=(--tag "$ref"); done
+  docker buildx imagetools create "${create_args[@]}" "${tags[@]}"
+fi
+
 # The tags point at an image index. apko's --image-refs lists the per-arch
 # manifests inside it, so resolve the digest the tag actually points to:
 # that is what consumers pin and what cosign must sign.

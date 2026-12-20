@@ -59,6 +59,15 @@ signal-cli (below).
   "flate: corrupt input". Never use a pattern that is a prefix of another
   component's name.
 - **Cache key** includes the arch (`setup-tools` input `arch`).
+- **arm64 index entries get `variant: v8`** (2026-12-20). apko writes
+  `linux/arm64` with no variant (`ToOCIPlatform` only sets one for armv6/v7).
+  OpenBao's OCI plugin loader asks for `linux/arm64/v8` and found no match.
+  `publish.sh` re-pushes the index right after `apko publish` with
+  `docker buildx imagetools create` (`hack/index_variant.py` builds the
+  arguments: one descriptor per manifest, plus the index annotations, since
+  buildx can't take an index document). Manifests and layers are unchanged and
+  the rewrite happens before the digest is read, so the signed digest is the
+  rewritten index's. Applies to every component with an `aarch64` arch.
 
 ## signal-cli stays x86_64
 
