@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.18.4/.schema/devbox.schema.json",
   "packages": [
     "melange@0.59.2",
-    "apko@1.2.37",
+    "apko@1.5.13",
     "cosign@3.1.6",
     "go-task@3.53.1",
     "bubblewrap@0.13.1",
