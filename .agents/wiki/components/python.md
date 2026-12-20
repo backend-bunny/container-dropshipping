@@ -89,6 +89,14 @@ Relock both images alongside a version change.
   and development packages. This keeps only local Python APKs in the build
   lock; committed locks contain their Wolfi dependencies only.
 
+- **apko's solver is nondeterministic for python-dev.** `apko lock` fails
+  roughly 1 run in 12 ("solving py3.15-pip ... cmd:python3.15", every candidate
+  "disqualified") and succeeds with an identical package set on a retry
+  (12 local runs: 11 ok, 1 failed, all 11 locks equal). It showed up as
+  random python-dev x86_64 build failures on main and in PR 55's CI.
+  `fresh_lock` in `hack/lib.sh` retries up to 5 times. Cause not found; the
+  untagged `./packages` repository workaround below is probably involved.
+
 - **Pin the melange test interpreter.** The test environment requests
   `python-3.15=${{package.full-version}}`, so a newer Wolfi branch snapshot
   cannot replace the just-built local APK. Repository order alone does not

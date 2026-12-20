@@ -327,3 +327,15 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   hardening check in the melange `test:`. The "linker hardening options not
   enabled by '-fhardened'" warnings are from the `-flto` links and harmless.
   Details and the options deliberately not applied: [[components/python]].
+
+## [2026-12-20] fix | python publish: artifact name clash, flaky apko lock
+
+- `publish (python)` failed on main with `expanding python-3.15-base: ... flate:
+  corrupt input`: the `build-python-*` artifact pattern also matched
+  `build-python-dev-*`, so both components' APKs were extracted over each other.
+  Artifacts are now `build_<component>_<arch>`. See [[decisions/multi-arch]].
+- `build (python-dev, x86_64)` failed on main with the apko solver error from
+  PR 55: a ~1-in-12 nondeterministic failure of `apko lock`, not tied to a
+  version. `fresh_lock` retries. See [[components/python]].
+- Also seen once: crowdsec-web-ui aarch64 `notices.py` got a GitHub 302 redirect
+  loop for the nodejs/node archive; the next run passed. Not changed.

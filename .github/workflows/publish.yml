@@ -61,7 +61,8 @@ jobs:
         run: devbox run -- hack/test.sh "$COMPONENT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: build-${{ matrix.component }}-${{ matrix.arch }}
+          # Underscore-delimited: `build_python_*` must not also match python-dev's.
+          name: build_${{ matrix.component }}_${{ matrix.arch }}
           path: |
             out/${{ matrix.component }}/${{ matrix.arch }}
             !out/${{ matrix.component }}/${{ matrix.arch }}/image.tar
@@ -101,7 +102,7 @@ jobs:
       - uses: ./.github/actions/setup-tools
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: build-${{ matrix.component }}-*
+          pattern: build_${{ matrix.component }}_*
           merge-multiple: true
           path: .
 
