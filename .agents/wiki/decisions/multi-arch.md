@@ -52,6 +52,12 @@ signal-cli (below).
   x86_64 and an empty stub on aarch64; a package counts as "installs no files"
   only if it does so on every arch). The first publish on main failed on a
   "must be identical" check for exactly these reasons.
+- **Artifact names are `build_<component>_<arch>`**, matched with
+  `build_<component>_*`. With `build-<component>-*`, python's publish job also
+  downloaded python-dev's artifacts; `merge-multiple` then wrote both builds of
+  `packages/aarch64/python-3.15-base-*.apk` to the same path and apko failed with
+  "flate: corrupt input". Never use a pattern that is a prefix of another
+  component's name.
 - **Cache key** includes the arch (`setup-tools` input `arch`).
 
 ## signal-cli stays x86_64

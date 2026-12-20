@@ -104,5 +104,13 @@ build_packages() {
 fresh_lock() {
   local c=$1 pub=$2 out=$3 keys=()
   [[ -s $pub ]] && keys=(--keyring-append "$pub")
-  apko lock "components/$c/apko.yaml" --arch "$ARCH" "${keys[@]}" --output "$out"
+  # apko's solver is nondeterministic: python-dev's `apko lock` fails about 1 in
+  # 12 runs ("solving py3.15-pip ... cmd:python3.15") and succeeds, with the same
+  # result as every other success, on a retry.
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    apko lock "components/$c/apko.yaml" --arch "$ARCH" "${keys[@]}" --output "$out" && return 0
+    echo "apko lock attempt $attempt/5 failed for $c" >&2
+  done
+  return 1
 }
