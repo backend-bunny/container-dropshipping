@@ -19,9 +19,9 @@ package:
   # Keep version last and vars.expected-commit right below it: Renovate's
   # regex must match both in one span to bump them together.
   # renovate: datasource=github-tags depName=TheDuffman85/crowdsec-web-ui
-  version: "2026.12.5"
+  version: "2026.12.9"
 vars:
-  expected-commit: 17b7046bfcbe4c71bebb27c64a832a4a23cfe6ec
+  expected-commit: 3f79161e77fe3629bab1c6299f30949ba1674712
 
 environment:
   contents:
