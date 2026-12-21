@@ -181,41 +181,41 @@
       },
       {
         "name": "ncurses-terminfo-base",
-        "url": "https://packages.wolfi.dev/os/aarch64/ncurses-terminfo-base-6.6.20261212-r0.apk",
-        "version": "6.6.20261212-r0",
+        "url": "https://packages.wolfi.dev/os/aarch64/ncurses-terminfo-base-6.6.20261219-r0.apk",
+        "version": "6.6.20261219-r0",
         "architecture": "aarch64",
         "signature": {
           "range": "",
           "checksum": ""
         },
         "control": {
-          "range": "bytes=0-21119",
-          "checksum": "sha1-woo97Z0r9IQvCOMfWnWYl45UP+g="
+          "range": "bytes=0-21137",
+          "checksum": "sha1-uXjs8c+Gzx8VCx4cTLHfyP8InZo="
         },
         "data": {
-          "range": "bytes=21120-126904",
-          "checksum": "sha256-+tbxuRj3m8AoYbvt6kyc9VJk426cr8XULypH9ukWukI="
+          "range": "bytes=21138-126721",
+          "checksum": "sha256-llEEa5JK/hjQid2kEsaxo70xaXxNdeaCZKzmvFpRGXo="
         },
-        "checksum": "Q1woo97Z0r9IQvCOMfWnWYl45UP+g="
+        "checksum": "Q1uXjs8c+Gzx8VCx4cTLHfyP8InZo="
       },
       {
         "name": "ncurses",
-        "url": "https://packages.wolfi.dev/os/aarch64/ncurses-6.6.20261212-r0.apk",
-        "version": "6.6.20261212-r0",
+        "url": "https://packages.wolfi.dev/os/aarch64/ncurses-6.6.20261219-r0.apk",
+        "version": "6.6.20261219-r0",
         "architecture": "aarch64",
         "signature": {
           "range": "",
           "checksum": ""
         },
         "control": {
-          "range": "bytes=0-21252",
-          "checksum": "sha1-5z0TLTTO1Sdv1YojR8ABnU0zKSo="
+          "range": "bytes=0-21278",
+          "checksum": "sha1-8/1mMy8BFbsBcEtICxDzKX/ChXw="
         },
         "data": {
-          "range": "bytes=21253-628413",
-          "checksum": "sha256-2tOvZ8KQ/taWmxisaaKSbFCCj+qM1C/iSpHCG0i70uM="
+          "range": "bytes=21279-628837",
+          "checksum": "sha256-GQjH5+U7KmVvet2ilt0Expf/VJqj/Q8yW9i0eN2SF54="
         },
-        "checksum": "Q15z0TLTTO1Sdv1YojR8ABnU0zKSo="
+        "checksum": "Q18/1mMy8BFbsBcEtICxDzKX/ChXw="
       },
       {
         "name": "readline",
