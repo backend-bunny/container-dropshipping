@@ -192,12 +192,16 @@ jobs:
 
   verify-plugin:
     needs: [discover, publish]
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    # Runs even if another component's publish failed.
+    if: ${{ !cancelled() && needs.publish.result != 'skipped' }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    permissions:
+      contents: read
+      packages: read # a new GHCR package is private until made public
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
@@ -210,6 +214,12 @@ jobs:
         with:
           name: digest_${{ matrix.component }}
           path: out/digest
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
       - name: Verify actual published index and OpenBao OCI execution
         if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
         env:

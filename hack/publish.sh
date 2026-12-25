@@ -44,12 +44,14 @@ if [[ -n ${DRY_RUN:-} ]]; then
   exit 0
 fi
 
+# The commit-qualified plugin tag is never moved. A re-run (say, after signing
+# failed) leaves it alone and still pushes, signs and attests the other tags.
 case "$c" in
   openbao-plugin-secrets-github|vault-plugin-secrets-dockerhub)
     immutable="$REGISTRY/$c:$version-$commit"
     if docker buildx imagetools inspect "$immutable" >/dev/null 2>&1; then
-      echo "error: immutable plugin tag $immutable already exists; do not overwrite it" >&2
-      exit 1
+      echo "warning: $immutable already exists; leaving it unchanged" >&2
+      mapfile -t refs < <(printf '%s\n' "${refs[@]}" | grep -Fxv "$immutable")
     fi
     ;;
 esac
