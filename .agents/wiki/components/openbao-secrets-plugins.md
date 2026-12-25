@@ -54,7 +54,10 @@ verification of the exact index digest. `verify_plugin_index.py` rejects
 platform manifests and requires exactly `linux/amd64` and `linux/arm64/v8`.
 The existing ARM-variant rewrite happens before resolving/signing the digest.
 Commit-qualified `<version>-<commit>` tags are not overwritten by our
-publisher; plain versions remain aliases. Consumers pin the index digest.
+publisher (a re-run leaves an existing one alone); plain versions remain
+aliases. Consumers pin the index digest.
+After the first publish, set both new GHCR packages to **public**: clusters
+pull anonymously. CI's verification logs in, so it doesn't prove that.
 
 ## Live tests: explicit opt-in
 
