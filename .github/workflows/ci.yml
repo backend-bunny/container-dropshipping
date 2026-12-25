@@ -77,6 +77,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Test image
         run: devbox run -- hack/test.sh "$COMPONENT"
+      - name: OpenBao OCI acceptance (native, mock providers)
+        if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
+        run: devbox run -- task plugin:oci-test -- "$COMPONENT"
       - name: Publish dry run
         run: DRY_RUN=1 devbox run -- hack/publish.sh "$COMPONENT"
 

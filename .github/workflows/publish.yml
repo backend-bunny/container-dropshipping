@@ -63,6 +63,9 @@ jobs:
         run: devbox run -- hack/build.sh "$COMPONENT"
       - name: Test image
         run: devbox run -- hack/test.sh "$COMPONENT"
+      - name: OpenBao OCI acceptance (native, mock providers)
+        if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
+        run: devbox run -- task plugin:oci-test -- "$COMPONENT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           # Underscore-delimited: `build_python_*` must not also match python-dev's.
@@ -181,3 +184,36 @@ jobs:
             cat "out/$COMPONENT/attest/notices.md"
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
+        with:
+          name: digest_${{ matrix.component }}
+          path: out/${{ matrix.component }}/digest
+
+  verify-plugin:
+    needs: [discover, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-tools
+        if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
+        with:
+          name: digest_${{ matrix.component }}
+          path: out/digest
+      - name: Verify actual published index and OpenBao OCI execution
+        if: matrix.component == 'openbao-plugin-secrets-github' || matrix.component == 'vault-plugin-secrets-dockerhub'
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          digest=$(cat out/digest/digest)
+          devbox run -- task plugin:verify -- "$COMPONENT" "ghcr.io/backend-bunny/$COMPONENT@$digest"

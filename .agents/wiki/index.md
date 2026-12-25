@@ -14,6 +14,7 @@ before troubleshooting; update it after every change (and append to
 | [components/haproxy.md](components/haproxy.md) | HAProxy 3.4 LTS straight from Wolfi (`-nocaps`, no melange), distroless; version from the lock |
 | [components/crowdsec-web-ui.md](components/crowdsec-web-ui.md) | CrowdSec Web UI 2026.12.5 (Node 24, pnpm via corepack), better-sqlite3 built from source, GeoNames baked in, npm packages in bundled-sources.json, distroless; upstream grype baseline |
 | [components/vault-plugin-secrets-gitlab.md](components/vault-plugin-secrets-gitlab.md) | OpenBao/Vault GitLab token plugin 0.12.1, Go from source, one static binary at `/vault-plugin-secrets-gitlab` for OpenBao's OCI plugin loading, distroless, amd64 + arm64/v8 |
+| [components/openbao-secrets-plugins.md](components/openbao-secrets-plugins.md) | GitHub App v0.2.2 and pinned/patched Docker Hub PAT plugins; native OCI acceptance, live-test prerequisites, supply-chain verdict and remaining release gates |
 | [components/python.md](components/python.md) | python (distroless) + python-dev (toolbox), CPython 3.15.3 from the tag with melange (Wolfi builds the branch), exact-version apko constraints and melange tests, shared recipe via symlink, Renovate 3.15.x |
 
 ## Decisions

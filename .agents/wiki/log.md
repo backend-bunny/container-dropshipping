@@ -360,3 +360,24 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 - `publish.sh` now rewrites the index so arm64 entries carry `variant: v8`
   (OpenBao wouldn't match apko's variant-less `linux/arm64`). Applies to all
   components. See [[decisions/multi-arch]].
+
+## [2026-12-25] add | GitHub and Docker Hub OpenBao secrets plugins
+
+- Pin GitHub v0.2.2 and review Docker Hub source commit d96fde0; commit the
+  requested supply-chain review. GitHub is conditionally acceptable; unchanged
+  Docker Hub is not recommended for production.
+- Add distroless static plugin recipes, non-root OCI contracts, Docker Hub
+  compatibility/module patches and focused tests. Provider-native PAT expiry,
+  scope validation, bounded/redacted HTTP and idempotent revoke are mandatory.
+- Add devbox-pinned OpenBao/Go, native OCI mock acceptance and opt-in live
+  tests with private credential files. Both local x86_64 OCI lifecycles pass
+  using OpenBao 2.7.1; ARM cross-compiled static ELFs inspect correctly but do
+  not constitute native execution evidence.
+- Native lock-refresh can return plugin-only locks/evidence as artifacts
+  without touching the weekly PR; `plugin:native-ci` dispatch is idempotent.
+  Publish verifies the actual amd64 + arm64/v8 index before signing and native
+  post-publish jobs consume the index digest.
+- Add commit-qualified, non-overwritten plugin version tags and nix-host
+  bootstrap/configuration/lease documentation. Live-provider behavior and
+  registry publication remain explicit release gates. See
+  [[components/openbao-secrets-plugins]].

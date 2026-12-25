@@ -45,6 +45,41 @@ tasks:
     preconditions: *preconditions
     cmd: hack/lock.sh {{.COMPONENT}}
 
+  plugin:oci-test:
+    desc: "Test native OpenBao OCI loading and mock provider lifecycle after task build"
+    preconditions: *preconditions
+    cmd: bash hack/test_plugin_local.sh {{.COMPONENT}}
+
+  plugin:verify:
+    desc: "Verify published plugin index and exercise native OpenBao (task plugin:verify -- <component> <image@digest>)"
+    cmd: |
+      set -eu
+      set -- {{.CLI_ARGS}}
+      test "$#" = 2
+      docker buildx imagetools inspect "$2" --raw | python3 hack/verify_plugin_index.py
+      python3 hack/test_plugin_oci.py "$1" "$2"
+
+  plugin:live-test:
+    desc: "Opt-in live plugin lifecycle; private credentials file and dedicated accounts required"
+    cmd: python3 hack/test_plugin_live.py {{.CLI_ARGS}}
+
+  plugin:native-ci:
+    desc: "Idempotently dispatch native plugin lock/build/OCI checks on the pushed current branch"
+    cmd: |
+      set -eu
+      branch=$(git branch --show-current)
+      sha=$(git rev-parse HEAD)
+      test -n "$branch"
+      remote=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+      test "$remote" = "$sha" || { echo "Push the feature branch first (never main)" >&2; exit 1; }
+      count=$(gh run list --workflow lock-refresh.yml --branch "$branch" --event workflow_dispatch \
+        --json headSha --jq "[.[] | select(.headSha == \"$sha\")] | length")
+      if test "$count" -gt 0; then
+        echo "A dispatch already exists for this commit; inspect it with gh run list."
+      else
+        gh workflow run lock-refresh.yml --ref "$branch" -f plugins_only=true -f artifacts_only=true
+      fi
+
   lock:all:
     desc: Regenerate every component's lock for this host's arch
     cmd: |
