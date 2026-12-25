@@ -82,18 +82,28 @@ tasks:
       fi
 
   plugin:pr:
-    desc: "Idempotently open or update the draft packaging PR; never merge or publish"
+    desc: "Idempotently open or update this branch's draft plugin PR; never merge or publish"
     cmd: |
       set -eu
       branch=$(git branch --show-current)
-      test -n "$branch"
-      test "$branch" != main
+      case "$branch" in
+        feat/openbao-secrets-plugins)
+          base=main
+          title="feat: package the GitHub OpenBao secrets plugin"
+          body="Adds static multi-arch packaging of openbao-plugin-secrets-github v0.2.2, OpenBao OCI acceptance tests on both architectures, an opt-in live test and the upstream supply-chain review (.agents/wiki/decisions/upstream-plugin-trust.md). The Docker Hub plugin follows in a stacked PR. **Merging publishes the image.** Tested against a synthetic GitHub only: run task plugin:live-test against the published digest before relying on it. After the first publish, make the GHCR package public." ;;
+        feat/openbao-plugin-dockerhub)
+          base=feat/openbao-secrets-plugins
+          title="feat: package the Docker Hub OpenBao secrets plugin"
+          body="Stacked on #68. Adds vault-plugin-secrets-dockerhub from a pinned upstream commit, with the OpenBao SDK migration, Docker Hub API compatibility patch and tests. **Do not merge until live acceptance against Docker Hub passes** (merging publishes): PAT management with a bootstrap PAT, short native expiry and account limits are unconfirmed. After #68 merges, retarget to main and run: git rebase --onto origin/main feat/openbao-secrets-plugins." ;;
+        *)
+          echo "no plugin PR is defined for branch '$branch'" >&2
+          exit 1 ;;
+      esac
       url=$(gh pr list --head "$branch" --state open --limit 1 --json url --jq '.[0].url // empty')
-      body="Adds pinned static multi-arch packaging, Docker Hub compatibility patches, native OpenBao OCI tests, live opt-in tests and upstream supply-chain review. Native amd64/arm64 builds, extracted-binary scans and mock OpenBao lifecycles passed: https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160. Do not merge/publish until dedicated live-provider acceptance succeeds, including Docker bootstrap PAT management, short native expiry and account capacity. No public image/index digest is claimed. See .agents/wiki/decisions/upstream-plugin-trust.md and the component READMEs."
       if test -n "$url"; then
-        gh pr edit "$url" --body "$body"
+        gh pr edit "$url" --title "$title" --body "$body"
       else
-        gh pr create --draft --title "feat: package GitHub and Docker Hub OpenBao secrets plugins" --body "$body"
+        gh pr create --draft --base "$base" --title "$title" --body "$body"
       fi
 
   lock:all:

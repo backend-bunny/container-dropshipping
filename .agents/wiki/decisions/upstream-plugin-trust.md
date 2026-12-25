@@ -90,6 +90,9 @@ claimed. Distroless packaging does not eliminate Go-module vulnerabilities.
 
 ## Packaging follow-up evidence
 
+The Docker Hub recipe and compatibility patch described here are not in
+`main` yet: they are in a follow-up PR, held until live acceptance passes.
+
 The Docker compatibility patch now migrates to OpenBao SDK 2.7.1 rather than
 retaining the old Vault SDK. An intermediate Vault SDK refresh still carried
 critical/high module advisories; it was not accepted. Existing pinned grype

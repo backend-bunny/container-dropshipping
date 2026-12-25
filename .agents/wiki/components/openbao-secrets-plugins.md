@@ -15,25 +15,20 @@ Renovate/operator configuration and cluster deployment are not included.
   v0.2.2, `dfd835ff45d60c9e8c89dd82146df4c11bb4881e`, unmodified,
   Wolfi Go 1.27, OpenBao SDK 2.7.1. App key redaction, stored permission sets,
   provider-native expiry and lease-backed revoke.
-- [Docker Hub contract](../../../components/vault-plugin-secrets-dockerhub/README.md):
-  source commit `d96fde07e7026d75199b0bff612549e48057c832`, packaging version
-  0.0.0. Necessary patch replaces old Vault SDK/API with OpenBao SDK 2.7.1,
-  auth API, native PAT expiry, bounded HTTP, TTL persistence, redaction,
-  stored-scope enforcement and revocation.
+- **Docker Hub is not in `main` yet.** Its patched recipe is in a follow-up PR,
+  held until it passes live acceptance against Docker Hub.
 - [Supply-chain review](../decisions/upstream-plugin-trust.md): GitHub conditionally
   acceptable; Docker Hub not production-ready unchanged or without live
   acceptance. Community projects, not provider-endorsed plugins.
 
-Recipes with local `patches/` use a source workspace and checkout `source/`;
-other recipes retain `--empty-workspace`. Patch application uses zero fuzz.
 Toolchain adds devbox-pinned OpenBao 2.7.1 and Go 1.27.5 for acceptance tests.
 
-Both targets require native amd64 and arm64 builds and committed per-arch
-Wolfi locks. Static binaries live at image root and ENTRYPOINT.
-OpenBao extracts them and runs host processes: host user/CA trust matters;
+The target requires native amd64 and arm64 builds and committed per-arch
+Wolfi locks. The static binary lives at the image root and is the ENTRYPOINT.
+OpenBao extracts it and runs a host process: host user/CA trust matters;
 an image's `SSL_CERT_FILE` does not configure the OpenBao host.
-Declarative versions must use canonical `v0.2.2` / `v0.0.0`; unprefixed
-versions can appear in the catalog but fail mounting in OpenBao 2.7.1.
+Declarative versions must use canonical `v0.2.2`; unprefixed versions can
+appear in the catalog but fail mounting in OpenBao 2.7.1.
 
 ## Acceptance pipeline
 
@@ -47,9 +42,6 @@ Image smoke tests scan the extracted executable with the pinned grype,
 including compiled Go modules. **Report only:** failing there would block the
 weekly lock-refresh PR, and with it every component's Wolfi updates. Read the
 findings in the job log.
-Live revocation verifies fresh authentication. Docker registry bearer JWTs
-already derived from a PAT may outlive its revocation until their own expiry;
-this is distinct from the PAT's native expiry and OpenBao lease.
 
 CI runs this on each native runner. Published artifacts get a second native
 verification of the exact index digest. `verify_plugin_index.py` rejects
@@ -58,7 +50,7 @@ The existing ARM-variant rewrite happens before resolving/signing the digest.
 Commit-qualified `<version>-<commit>` tags are not overwritten by our
 publisher (a re-run leaves an existing one alone); plain versions remain
 aliases. Consumers pin the index digest.
-After the first publish, set both new GHCR packages to **public**: clusters
+After the first publish, set the new GHCR package to **public**: clusters
 pull anonymously. CI's verification logs in, so it doesn't prove that.
 
 ## Live tests: explicit opt-in
@@ -75,7 +67,6 @@ build arguments, workflow inputs, committed files or logs:
 
 ```sh
 devbox run -- task plugin:live-test -- openbao-plugin-secrets-github
-devbox run -- task plugin:live-test -- vault-plugin-secrets-dockerhub
 ```
 
 Common fields: `bao_address` (HTTPS or numeric loopback), `bao_token`
@@ -83,55 +74,25 @@ Common fields: `bao_address` (HTTPS or numeric loopback), `bao_token`
 GitHub fields: `app_id`, `private_key_file` (private PEM file),
 `installation_id`, `repository` (`owner/name` installed on the App),
 `denied_repository` (a real private repository excluded from that App).
-Docker fields: `username`, `bootstrap_pat`, `registry_repository`
-(`namespace/name`, readable by the dedicated account), `manifest_digest`
-(existing `sha256:...`, not a floating tag). To prove read-only restriction,
-use an account that otherwise has push access to the fixture repository.
 
-The live test asserts provider usability, denied GitHub repository / Docker
-registry pull-only actions, redaction, response/lease shape, explicit revoke
-and expiry-driven revocation under an eight-second OpenBao mount cap.
-Docker requests 30-second native expiry and rejects absent/extended expiry.
-The tests never print secrets or provider response bodies and do not force
-remove failed leases. Do not enable them automatically for untrusted PRs.
-
-The Docker live test temporarily removes only its isolated mount's config,
-asserts that OpenBao revocation fails, and verifies native PAT expiry before
-restoring the configuration and draining the lease. Additional Docker release
-prerequisites: bootstrap PAT-management
-authorization under applicable SSO/2FA, manual-token capacity, throttling and
-account costs. The five-token limit in Docker docs applies to Desktop
-auto-generated tokens, not manual PATs. Short native expiry precision is
-documented but not verified without credentials. A failure is a blocker, not
-a reason to remove expiry validation.
+The live test asserts provider usability, a denied repository, redaction,
+response/lease shape, explicit revoke and expiry-driven revocation under an
+eight-second OpenBao mount cap. The tests never print secrets or provider
+response bodies and do not force remove failed leases. Do not enable them
+automatically for untrusted PRs.
 
 ## Evidence / release status
 
-- Local x86_64: both melange builds and tests, apko builds from committed
-  native locks, static ELF/image smoke checks, and real OpenBao 2.7.1 OCI
-  mock lifecycle passed on 2026-12-25.
-- [Initial native CI](https://github.com/backend-bunny/container-dropshipping/actions/runs/51801759690)
-  passed both plugins' locks/build/static ELF inspection and OpenBao OCI
-  execution on x86_64 and aarch64; the native ARM locks are committed.
-  [Final SDK/ACL/scanner verification](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160)
-  also passed all four native jobs. Actual public index verification awaits
-  publication. Cross-compiled ELF inspection is not native execution.
-- Live credentials were not supplied; neither provider's live acceptance,
-  Docker short native expiry/failure safety nor capacity is claimed verified.
+- Local x86_64: melange build and tests, apko build from the committed native
+  lock, static ELF/image smoke checks, and the real OpenBao 2.7.1 OCI mock
+  lifecycle passed on 2026-12-25.
+- [Native CI](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160)
+  passed on [amd64](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528092)
+  and [arm64/v8](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528119).
+  Those jobs use per-arch throwaway registries, not a public multi-arch index:
+  verifying the published index awaits publication.
+- Live credentials were not supplied; live acceptance is not claimed.
 - No public image/index digest is recorded until authorized publication,
   signatures/provenance and both native checks have succeeded.
-- Existing devbox-pinned grype scanning of both cross-compiled ARM binaries
-  returned zero matches after Docker's dependency migration. An intermediate
-  Vault SDK refresh still carried critical/high advisories; it was replaced,
-  not accepted as the production baseline. This is a package-vulnerability
-  scan, not proof of exploit reachability or absence of vulnerabilities.
-
-| Component | Native amd64 | Native arm64/v8 |
-|---|---|---|
-| GitHub | [Passed build/scan/OCI lifecycle](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528092) | [Passed build/scan/OCI lifecycle](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528119) |
-| Docker Hub | [Passed build/scan/OCI lifecycle](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528117) | [Passed build/scan/OCI lifecycle](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528037) |
-
-The final native ARM lock artifacts match the committed locks. These jobs
-use per-arch throwaway registries, not a public multi-arch release index.
-`task plugin:pr` idempotently opens a **draft**, never merges/publishes;
-complete dedicated live acceptance before promoting it.
+- `task plugin:pr` idempotently opens or updates a **draft**, never
+  merges or publishes.
