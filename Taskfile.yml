@@ -82,18 +82,18 @@ tasks:
       fi
 
   plugin:pr:
-    desc: "Idempotently open a draft packaging PR; never merge or publish"
+    desc: "Idempotently open or update the draft packaging PR; never merge or publish"
     cmd: |
       set -eu
       branch=$(git branch --show-current)
       test -n "$branch"
       test "$branch" != main
       url=$(gh pr list --head "$branch" --state open --limit 1 --json url --jq '.[0].url // empty')
+      body="Adds pinned static multi-arch packaging, Docker Hub compatibility patches, native OpenBao OCI tests, live opt-in tests and upstream supply-chain review. Native amd64/arm64 builds, extracted-binary scans and mock OpenBao lifecycles passed: https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160. Do not merge/publish until dedicated live-provider acceptance succeeds, including Docker bootstrap PAT management, short native expiry and account capacity. No public image/index digest is claimed. See .agents/wiki/decisions/upstream-plugin-trust.md and the component READMEs."
       if test -n "$url"; then
-        echo "$url"
+        gh pr edit "$url" --body "$body"
       else
-        gh pr create --draft --title "feat: package GitHub and Docker Hub OpenBao secrets plugins" \
-          --body "Adds pinned static multi-arch packaging, Docker Hub compatibility patches, native OpenBao OCI tests, live opt-in tests and upstream supply-chain review. Native amd64/arm64 builds, extracted-binary scans and mock OpenBao lifecycles passed: https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160. Do not merge/publish until dedicated live-provider acceptance succeeds, including Docker bootstrap PAT management, short native expiry and account capacity. No public image/index digest is claimed. See SECURITY-REVIEW.md and the component READMEs."
+        gh pr create --draft --title "feat: package GitHub and Docker Hub OpenBao secrets plugins" --body "$body"
       fi
 
   lock:all:

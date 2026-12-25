@@ -394,3 +394,9 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   scan/OpenBao OCI lifecycle jobs. Its native ARM lock artifacts match the
   committed locks. Publication and dedicated live credentials remain pending;
   packaging is offered as a draft PR, not a production-ready release.
+
+## [2026-12-25] docs | move the upstream plugin review into the wiki
+
+- `SECURITY-REVIEW.md` is now [[decisions/upstream-plugin-trust]]; links and
+  the draft PR description follow. Removed a private consumer name from the two
+  plugin READMEs (public repo rule in AGENTS.md).

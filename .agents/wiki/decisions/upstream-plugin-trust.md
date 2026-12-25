@@ -1,4 +1,11 @@
-# Upstream secrets-plugin review
+---
+title: Upstream secrets-plugin trust
+category: decision
+tags: [security, supply-chain, openbao, plugins, github, dockerhub]
+date: 2026-12-25
+---
+
+# Upstream secrets-plugin trust
 
 Reviewed 2026-12-25. Public upstream source and published provider contracts;
 no dedicated live-provider credentials were available. This is not a formal

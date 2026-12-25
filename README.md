@@ -30,7 +30,7 @@ Tags: the upstream version (`1.13.1`), `<version>-<YYYYMMDD>` and
 `sha-<commit>`. **Pin by digest.**
 The two new secrets plugins also get a non-overwritten `<version>-<commit>`
 tag. Plain versions are update aliases. See their component documentation and
-[upstream supply-chain review](SECURITY-REVIEW.md) for release prerequisites.
+[upstream supply-chain review](.agents/wiki/decisions/upstream-plugin-trust.md) for release prerequisites.
 
 ## Verify an image
 
