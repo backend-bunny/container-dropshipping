@@ -155,6 +155,44 @@
         }
       }
     },
+    "go@1.27.5": {
+      "last_modified": "2026-12-24T13:03:40Z",
+      "resolved": "github:NixOS/nixpkgs/c6886d43ba48ee635b6fdd0959ce725b4d72efd2#go",
+      "source": "devbox-search",
+      "version": "1.27.5",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/w5sypmzc5qqyhrrj5gil50vvmcay7i04-go-1.27.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/w5sypmzc5qqyhrrj5gil50vvmcay7i04-go-1.27.5"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/ksi9adcwxrmrqcpspdy1qs8z1ax8zm56-go-1.27.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/ksi9adcwxrmrqcpspdy1qs8z1ax8zm56-go-1.27.5"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/b68ap3lrflsjwqshb0y3g7i64a2mi8rp-go-1.27.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/b68ap3lrflsjwqshb0y3g7i64a2mi8rp-go-1.27.5"
+        }
+      }
+    },
     "grype@0.122.1": {
       "last_modified": "2026-11-29T13:33:18Z",
       "resolved": "github:NixOS/nixpkgs/d9479961b0aad699cf4ab2f6b5b4d8751dabeaea#grype",
@@ -317,6 +355,44 @@
             }
           ],
           "store_path": "/nix/store/qkq3f1lblv12nib2x8ydi8sdzrzlfpzi-melange-0.59.2"
+        }
+      }
+    },
+    "openbao@2.7.1": {
+      "last_modified": "2026-10-26T12:37:34Z",
+      "resolved": "github:NixOS/nixpkgs/c4c49d9b94a6e75984cbb517136ca2b8566cad9f#openbao",
+      "source": "devbox-search",
+      "version": "2.7.1",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/whc9h2zljs5ddcj5rdnx6gdmrq4hvjnf-openbao-2.7.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/whc9h2zljs5ddcj5rdnx6gdmrq4hvjnf-openbao-2.7.1"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/m6kq5x8rhsc7fl4pnd57ka7pdmkznfj7-openbao-2.7.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/m6kq5x8rhsc7fl4pnd57ka7pdmkznfj7-openbao-2.7.1"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/s9mg6f8n8ks9qg1pnbyn46qkrndcagcj-openbao-2.7.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/s9mg6f8n8ks9qg1pnbyn46qkrndcagcj-openbao-2.7.1"
         }
       }
     },

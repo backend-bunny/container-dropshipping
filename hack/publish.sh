@@ -32,12 +32,27 @@ if [[ -n $version ]]; then
   refs+=("$REGISTRY/$c:$version" "$REGISTRY/$c:$version-$(date -u +%Y%m%d)")
 fi
 refs+=("$REGISTRY/$c:sha-$commit")
+case "$c" in
+  openbao-plugin-secrets-github|vault-plugin-secrets-dockerhub)
+    refs+=("$REGISTRY/$c:$version-$commit")
+    ;;
+esac
 
 if [[ -n ${DRY_RUN:-} ]]; then
   printf 'would push %s\n' "${refs[@]}"
   echo "architectures: ${archs[*]}"
   exit 0
 fi
+
+case "$c" in
+  openbao-plugin-secrets-github|vault-plugin-secrets-dockerhub)
+    immutable="$REGISTRY/$c:$version-$commit"
+    if docker buildx imagetools inspect "$immutable" >/dev/null 2>&1; then
+      echo "error: immutable plugin tag $immutable already exists; do not overwrite it" >&2
+      exit 1
+    fi
+    ;;
+esac
 
 # The sources and license-notice attestations describe the index, so they are
 # the union over the arches (install order and arch-only packages such as
@@ -88,4 +103,10 @@ if [[ $digest != sha256:* ]]; then
   exit 1
 fi
 echo "$digest" > "$out/digest"
+case "$c" in
+  openbao-plugin-secrets-github|vault-plugin-secrets-dockerhub)
+    docker buildx imagetools inspect "$REGISTRY/$c@$digest" --raw \
+      | python3 hack/verify_plugin_index.py
+    ;;
+esac
 echo "pushed $REGISTRY/$c@$digest"

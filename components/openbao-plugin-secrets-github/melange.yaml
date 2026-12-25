@@ -1,0 +1,56 @@
+package:
+  name: openbao-plugin-secrets-github
+  epoch: 0
+  description: "OpenBao GitHub App installation-token plugin"
+  copyright:
+    - license: Apache-2.0
+    - license: MPL-2.0
+  # renovate: datasource=github-tags depName=rknightion/openbao-plugin-secrets-github
+  version: "0.2.2"
+vars:
+  expected-commit: dfd835ff45d60c9e8c89dd82146df4c11bb4881e
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - git
+      - go-1.27
+  environment:
+    CGO_ENABLED: "0"
+    GOTOOLCHAIN: local
+    GOMODCACHE: /var/cache/melange/gomodcache
+    GOCACHE: /var/cache/melange/gocache
+
+pipeline:
+  - uses: git-checkout
+    with:
+      repository: https://github.com/rknightion/openbao-plugin-secrets-github
+      tag: v${{package.version}}
+      expected-commit: ${{vars.expected-commit}}
+  - name: Test and build
+    runs: |
+      set -e
+      go test -mod=readonly ./...
+      go build -mod=readonly -trimpath -ldflags="-s -w" \
+        -o plugin .
+      install -Dm755 plugin "${{targets.destdir}}/openbao-plugin-secrets-github"
+
+test:
+  environment:
+    contents:
+      packages:
+        - busybox
+  pipeline:
+    - runs: |
+        set -e
+        test -x /openbao-plugin-secrets-github
+        rc=0
+        out=$(/openbao-plugin-secrets-github 2>&1) || rc=$?
+        test "$rc" = 1
+        echo "$out" | grep -q "This binary is a plugin"

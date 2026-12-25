@@ -1,0 +1,106 @@
+---
+title: OpenBao GitHub and Docker Hub secrets plugins
+category: component
+tags: [openbao, plugins, oci, github, dockerhub, multi-arch]
+---
+
+# OpenBao secrets plugins
+
+Scope is packaging, provider compatibility, and acceptance evidence only.
+Renovate/operator configuration and cluster deployment are not included.
+
+## Recipes and trust
+
+- [[components/openbao-plugin-secrets-github/README.md|GitHub contract]]:
+  v0.2.2, `dfd835ff45d60c9e8c89dd82146df4c11bb4881e`, unmodified,
+  Wolfi Go 1.27, OpenBao SDK 2.7.1. App key redaction, stored permission sets,
+  provider-native expiry and lease-backed revoke.
+- [[components/vault-plugin-secrets-dockerhub/README.md|Docker Hub contract]]:
+  source commit `d96fde07e7026d75199b0bff612549e48057c832`, packaging version
+  0.0.0. Necessary patch updates old Vault SDK/API to existing GitLab versions,
+  auth API, native PAT expiry, bounded HTTP, TTL persistence, redaction,
+  stored-scope enforcement and revocation.
+- [Supply-chain review](../../../SECURITY-REVIEW.md): GitHub conditionally
+  acceptable; Docker Hub not production-ready unchanged or without live
+  acceptance. Community projects, not provider-endorsed plugins.
+
+Recipes with local `patches/` use a source workspace and checkout `source/`;
+other recipes retain `--empty-workspace`. Patch application uses zero fuzz.
+Toolchain adds devbox-pinned OpenBao 2.7.1 and Go 1.27.5 for acceptance tests.
+
+Both targets require native amd64 and arm64 builds and committed per-arch
+Wolfi locks. Static binaries live at image root and ENTRYPOINT.
+OpenBao extracts them and runs host processes: host user/CA trust matters;
+an image's `SSL_CERT_FILE` does not configure the OpenBao host.
+Declarative versions must use canonical `v0.2.2` / `v0.0.0`; unprefixed
+versions can appear in the catalog but fail mounting in OpenBao 2.7.1.
+
+## Acceptance pipeline
+
+`task plugin:oci-test -- <component>` publishes the native build to an isolated
+loopback registry, starts OpenBao 2.7.1 with an OCI stanza, and verifies real
+download/extraction/registration/execution. Go's synthetic fixture checks
+provider issuance contracts; tests cover redaction, stored-scope rejection,
+token usability, explicit revoke, expiry-driven revoke and provider errors.
+No provider credentials are needed or printed.
+
+CI runs this on each native runner. Published artifacts get a second native
+verification of the exact index digest. `verify_plugin_index.py` rejects
+platform manifests and requires exactly `linux/amd64` and `linux/arm64/v8`.
+The existing ARM-variant rewrite happens before resolving/signing the digest.
+Commit-qualified `<version>-<commit>` tags are not overwritten by our
+publisher; plain versions remain aliases. Consumers pin the index digest.
+
+## Live tests: explicit opt-in
+
+Use a dedicated OpenBao test server with the approved digest-pinned plugin
+already declaratively registered (see component stanzas), and dedicated
+provider accounts/App installations. Never point this test at a shared
+production mount: it creates and removes its own isolated mount but needs
+mount-management privileges. Run on **each native architecture**.
+
+Create an owner-only JSON file outside the repository. Supply its path through
+`OPENBAO_PLUGIN_LIVE_CREDENTIALS_FILE`; do not put credentials in the shell,
+build arguments, workflow inputs, committed files or logs:
+
+```sh
+devbox run -- task plugin:live-test -- openbao-plugin-secrets-github
+devbox run -- task plugin:live-test -- vault-plugin-secrets-dockerhub
+```
+
+Common fields: `bao_address` (HTTPS or numeric loopback), `bao_token`
+(dedicated administrative test token), `plugin_name` (declarative plugin name).
+GitHub fields: `app_id`, `private_key_file` (private PEM file),
+`installation_id`, `repository` (`owner/name` installed on the App),
+`denied_repository` (a real private repository excluded from that App).
+Docker fields: `username`, `bootstrap_pat`, `registry_repository`
+(`namespace/name`, readable by the dedicated account), `manifest_digest`
+(existing `sha256:...`, not a floating tag). To prove read-only restriction,
+use an account that otherwise has push access to the fixture repository.
+
+The live test asserts provider usability, denied GitHub repository / Docker
+registry pull-only actions, redaction, response/lease shape, explicit revoke
+and expiry-driven revocation under an eight-second OpenBao mount cap.
+Docker requests 30-second native expiry and rejects absent/extended expiry.
+The tests never print secrets or provider response bodies and do not force
+remove failed leases. Do not enable them automatically for untrusted PRs.
+
+Additional Docker release prerequisites: independently verify PAT expiry when
+OpenBao cannot revoke (network/credential failure), bootstrap PAT-management
+authorization under applicable SSO/2FA, manual-token capacity, throttling and
+account costs. The five-token limit in Docker docs applies to Desktop
+auto-generated tokens, not manual PATs. Short native expiry precision is
+documented but not verified without credentials. A failure is a blocker, not
+a reason to remove expiry validation.
+
+## Evidence / release status
+
+- Local x86_64: both melange builds and tests, apko builds from committed
+  native locks, static ELF/image smoke checks, and real OpenBao 2.7.1 OCI
+  mock lifecycle passed on 2026-12-25.
+- Native aarch64 locks/build/execution and actual public index verification
+  await a native runner. Cross-compiled ELF inspection is not native execution.
+- Live credentials were not supplied; neither provider's live acceptance,
+  Docker short native expiry/failure safety nor capacity is claimed verified.
+- No public image/index digest is recorded until authorized publication,
+  signatures/provenance and both native checks have succeeded.

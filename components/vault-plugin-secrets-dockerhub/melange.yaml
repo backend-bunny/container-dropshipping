@@ -1,0 +1,63 @@
+package:
+  name: vault-plugin-secrets-dockerhub
+  epoch: 0
+  description: "Docker Hub PAT plugin with OpenBao compatibility patches"
+  copyright:
+    - license: MIT
+    - license: MPL-2.0
+  # No releases: this is our packaging version, not an upstream release.
+  version: "0.0.0"
+vars:
+  expected-commit: d96fde07e7026d75199b0bff612549e48057c832
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - git
+      - go-1.26
+  environment:
+    CGO_ENABLED: "0"
+    GOTOOLCHAIN: local
+    GOMODCACHE: /var/cache/melange/gomodcache
+    GOCACHE: /var/cache/melange/gocache
+
+pipeline:
+  - uses: git-checkout
+    with:
+      repository: https://github.com/hoeg/vault-plugin-secrets-dockerhub
+      branch: master
+      expected-commit: ${{vars.expected-commit}}
+      destination: source
+  - uses: patch
+    working-directory: source
+    with:
+      patches: ../patches/compat.patch
+      fuzz: "0"
+  - name: Test and build
+    working-directory: source
+    runs: |
+      set -e
+      go test -mod=readonly ./...
+      go build -mod=readonly -trimpath -ldflags="-s -w" \
+        -o plugin ./cmd/dockerhub
+      install -Dm755 plugin "${{targets.destdir}}/vault-plugin-secrets-dockerhub"
+
+test:
+  environment:
+    contents:
+      packages:
+        - busybox
+  pipeline:
+    - runs: |
+        set -e
+        test -x /vault-plugin-secrets-dockerhub
+        rc=0
+        out=$(/vault-plugin-secrets-dockerhub 2>&1) || rc=$?
+        test "$rc" = 1
+        echo "$out" | grep -q "This binary is a plugin"
