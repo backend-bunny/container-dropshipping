@@ -25,6 +25,7 @@ before troubleshooting; update it after every change (and append to
 | [decisions/lockfiles-refresh-prs.md](decisions/lockfiles-refresh-prs.md) | Committed apko lockfiles (Wolfi-only), weekly refresh PR via GITHUB_TOKEN + dispatched ci; waiting on Renovate's apko manager (renovatebot/renovate#38142) |
 | [decisions/devbox-toolchain.md](decisions/devbox-toolchain.md) | melange/apko/cosign pinned with devbox (nixpkgs), shared by CI and local |
 | [decisions/multi-arch.md](decisions/multi-arch.md) | x86_64 + aarch64 on native runners, per-arch locks, build matrix → one index per component, per-arch SBOMs, arm64 index variant v8, signal-cli stays x86_64 (libsignal JNI) |
+| [decisions/upstream-plugin-trust.md](decisions/upstream-plugin-trust.md) | Supply-chain/security verdict on the GitHub and Docker Hub plugin upstreams: reviewed commits, finding, evidence, residual trust |
 | [decisions/licensing.md](decisions/licensing.md) | Repo Apache-2.0; image licenses via annotation + SBOM; README notices; source manifest + license notices attestations per image; AGPL apps, CC-BY data, NOASSERTION; open: own source archive |
 
 ## Troubleshooting

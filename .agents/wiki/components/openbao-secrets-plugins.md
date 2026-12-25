@@ -20,7 +20,7 @@ Renovate/operator configuration and cluster deployment are not included.
   0.0.0. Necessary patch replaces old Vault SDK/API with OpenBao SDK 2.7.1,
   auth API, native PAT expiry, bounded HTTP, TTL persistence, redaction,
   stored-scope enforcement and revocation.
-- [Supply-chain review](../../../SECURITY-REVIEW.md): GitHub conditionally
+- [Supply-chain review](../decisions/upstream-plugin-trust.md): GitHub conditionally
   acceptable; Docker Hub not production-ready unchanged or without live
   acceptance. Community projects, not provider-endorsed plugins.
 

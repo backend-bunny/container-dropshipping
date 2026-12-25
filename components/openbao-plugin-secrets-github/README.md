@@ -9,7 +9,7 @@ Target image: `ghcr.io/backend-bunny/openbao-plugin-secrets-github`.
 The production index must contain exactly `linux/amd64` and `linux/arm64/v8`.
 No public digest is claimed until publishing and both native checks succeed.
 
-## Bootstrap contract for nix-hosts
+## Bootstrap contract for OpenBao hosts
 
 Use OpenBao 2.7.1 or a tested 2.7.x update. Provide a writable, node-local
 `plugin_directory` on every OpenBao host, registry egress, trusted provider
@@ -88,7 +88,7 @@ Post-publish native jobs download that same index through OpenBao.
 
 Live integration is opt-in: see [the shared acceptance guide](../../.agents/wiki/components/openbao-secrets-plugins.md).
 Mock success is not evidence of actual GitHub permissions, usability or
-provider revocation. See [the supply-chain review](../../SECURITY-REVIEW.md).
+provider revocation. See [the supply-chain review](../../.agents/wiki/decisions/upstream-plugin-trust.md).
 
 ## License
 

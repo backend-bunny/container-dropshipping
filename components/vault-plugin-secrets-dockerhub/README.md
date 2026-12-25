@@ -36,9 +36,9 @@ an orphan may exist. The error explicitly fails issuance; inspect the
 dedicated account's PAT list. Requested provider expiry is the safety bound,
 not a guarantee when a provider violates its contract.
 
-## Bootstrap / runtime contract for nix-hosts
+## Bootstrap / runtime contract
 
-Use the [GitHub component's OpenBao host prerequisites](../openbao-plugin-secrets-github/README.md#bootstrap-contract-for-nix-hosts),
+Use the [GitHub component's OpenBao host prerequisites](../openbao-plugin-secrets-github/README.md#bootstrap-contract-for-openbao-hosts),
 including host CA trust and node-local writable plugin directory.
 
 ```hcl
@@ -135,7 +135,7 @@ update alias. Signatures/provenance and `out/<component>/digest` refer to the
 multi-arch index, not a platform manifest.
 
 [Live acceptance and remaining evidence](../../.agents/wiki/components/openbao-secrets-plugins.md);
-[upstream trust verdict](../../SECURITY-REVIEW.md). Do not claim live
+[upstream trust verdict](../../.agents/wiki/decisions/upstream-plugin-trust.md). Do not claim live
 usability, exact provider expiry, or production readiness from mocks.
 
 Development-only mock override: `OPENBAO_DOCKERHUB_TEST_URL` accepts only
