@@ -390,3 +390,7 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   are separately checked in run 51802633160 before release.
 - Document that Docker PAT expiry/revocation blocks fresh authentication but
   does not promise immediate invalidation of already-issued registry JWTs.
+- Final run 51802633160 passed all four native build/static ELF/zero-match
+  scan/OpenBao OCI lifecycle jobs. Its native ARM lock artifacts match the
+  committed locks. Publication and dedicated live credentials remain pending;
+  packaging is offered as a draft PR, not a production-ready release.

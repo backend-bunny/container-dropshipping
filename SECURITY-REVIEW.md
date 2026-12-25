@@ -90,3 +90,7 @@ scanning of the final cross-compiled ARM binaries returned zero matches for
 both plugins on 2026-12-25. This does not establish exploit reachability,
 upstream release integrity, native execution or live-provider compatibility.
 Local native x86_64 OpenBao 2.7.1 OCI loading and mock lease lifecycles pass.
+The [final native run](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160)
+also passed both plugins' amd64 and arm64 builds, extracted-binary scans and
+OpenBao OCI mock lifecycles. No public multi-arch release index or
+dedicated live-provider acceptance is claimed.

@@ -109,7 +109,7 @@ a reason to remove expiry validation.
   passed both plugins' locks/build/static ELF inspection and OpenBao OCI
   execution on x86_64 and aarch64; the native ARM locks are committed.
   [Final SDK/ACL/scanner verification](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160)
-  must also pass before release. Actual public index verification awaits
+  also passed all four native jobs. Actual public index verification awaits
   publication. Cross-compiled ELF inspection is not native execution.
 - Live credentials were not supplied; neither provider's live acceptance,
   Docker short native expiry/failure safety nor capacity is claimed verified.
@@ -120,3 +120,13 @@ a reason to remove expiry validation.
   Vault SDK refresh still carried critical/high advisories; it was replaced,
   not accepted as the production baseline. This is a package-vulnerability
   scan, not proof of exploit reachability or absence of vulnerabilities.
+
+| Component | Native amd64 | Native arm64/v8 |
+|---|---|---|
+| GitHub | [Passed build/scan/OCI lifecycle](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528092) | [Passed build/scan/OCI lifecycle](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528119) |
+| Docker Hub | [Passed build/scan/OCI lifecycle](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528117) | [Passed build/scan/OCI lifecycle](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160/job/160151528037) |
+
+The final native ARM lock artifacts match the committed locks. These jobs
+use per-arch throwaway registries, not a public multi-arch release index.
+`task plugin:pr` idempotently opens a **draft**, never merges/publishes;
+complete dedicated live acceptance before promoting it.
