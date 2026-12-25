@@ -102,8 +102,12 @@ a reason to remove expiry validation.
 - Local x86_64: both melange builds and tests, apko builds from committed
   native locks, static ELF/image smoke checks, and real OpenBao 2.7.1 OCI
   mock lifecycle passed on 2026-12-25.
-- Native aarch64 locks/build/execution and actual public index verification
-  await a native runner. Cross-compiled ELF inspection is not native execution.
+- [Initial native CI](https://github.com/backend-bunny/container-dropshipping/actions/runs/51801759690)
+  passed both plugins' locks/build/static ELF inspection and OpenBao OCI
+  execution on x86_64 and aarch64; the native ARM locks are committed.
+  [Final SDK/ACL/scanner verification](https://github.com/backend-bunny/container-dropshipping/actions/runs/51802633160)
+  must also pass before release. Actual public index verification awaits
+  publication. Cross-compiled ELF inspection is not native execution.
 - Live credentials were not supplied; neither provider's live acceptance,
   Docker short native expiry/failure safety nor capacity is claimed verified.
 - No public image/index digest is recorded until authorized publication,
