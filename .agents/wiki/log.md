@@ -400,3 +400,14 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 - `SECURITY-REVIEW.md` is now [[decisions/upstream-plugin-trust]]; links and
   the draft PR description follow. Removed a private consumer name from the two
   plugin READMEs (public repo rule in AGENTS.md).
+
+## [2026-12-25] change | split the plugins; scan report-only
+
+- Docker Hub moved to a follow-up PR: it isn't publishable before live
+  acceptance, and merging publishes.
+- The plugin grype scan reports only, so a new advisory can't block the
+  lock-refresh PR for every component.
+- A publish re-run no longer fails on an existing `<version>-<commit>` tag;
+  post-publish verification logs in to GHCR (new packages start private).
+- GitHub plugin gets upstream's version ldflags; tests read the version from
+  `melange.yaml`.
