@@ -12,9 +12,9 @@ package:
   # Keep version last and vars.expected-commit right below it: Renovate's
   # regex must match both in one span to bump them together.
   # renovate: datasource=github-tags depName=ilijamt/vault-plugin-secrets-gitlab
-  version: "0.12.1"
+  version: "0.13.1"
 vars:
-  expected-commit: 91d81c05a769fa69ef2210b77f51ab9b5338c3b5
+  expected-commit: 21801ac25c5a14c864e685320dd1e242f05c447f
 
 environment:
   contents:
