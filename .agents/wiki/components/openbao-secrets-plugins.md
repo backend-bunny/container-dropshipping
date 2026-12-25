@@ -43,8 +43,10 @@ download/extraction/registration/execution. Go's synthetic fixture checks
 provider issuance contracts; tests cover redaction, stored-scope rejection,
 token usability, explicit revoke, expiry-driven revoke and provider errors.
 No provider credentials are needed or printed.
-Image smoke tests scan the extracted executable with the pinned grype and
-fail on high/critical matches, including compiled Go modules.
+Image smoke tests scan the extracted executable with the pinned grype,
+including compiled Go modules. **Report only:** failing there would block the
+weekly lock-refresh PR, and with it every component's Wolfi updates. Read the
+findings in the job log.
 Live revocation verifies fresh authentication. Docker registry bearer JWTs
 already derived from a PAT may outlive its revocation until their own expiry;
 this is distinct from the PAT's native expiry and OpenBao lease.

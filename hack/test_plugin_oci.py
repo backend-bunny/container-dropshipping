@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import socket
 import subprocess
@@ -50,6 +51,12 @@ def wait_ready(check, process):
     raise RuntimeError("test service readiness timed out")
 
 
+def package_version(component):
+    """The component's version, so Renovate bumps don't stale the tests."""
+    recipe = Path(__file__).parent.parent / "components" / component / "melange.yaml"
+    return re.search(r'^  version: "([^"]+)"', recipe.read_text(), re.MULTILINE).group(1)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("component", choices=["openbao-plugin-secrets-github", "vault-plugin-secrets-dockerhub"])
@@ -57,7 +64,7 @@ def main():
     args = parser.parse_args()
     if "@sha256:" not in args.image:
         parser.error("image must be digest-pinned")
-    version = "0.2.2" if args.component.endswith("github") else "0.0.0"
+    version = package_version(args.component)
     github = args.component.endswith("github")
     with tempfile.TemporaryDirectory(prefix="bao-oci-") as tmp:
         root = Path(tmp)
