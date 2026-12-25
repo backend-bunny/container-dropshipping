@@ -19,6 +19,7 @@ keyless cosign, published to GHCR.
 | [`crowdsec-web-ui`](components/crowdsec-web-ui/README.md) | `ghcr.io/backend-bunny/crowdsec-web-ui` | CrowdSec Web UI (alerts, decisions, allowlists), built from source on Node.js 24 | no (distroless) |
 | [`vault-plugin-secrets-gitlab`](components/vault-plugin-secrets-gitlab/README.md) | `ghcr.io/backend-bunny/vault-plugin-secrets-gitlab` | OpenBao/Vault GitLab access-token secrets plugin, for OpenBao's OCI plugin loading | no (distroless) |
 | [`openbao-plugin-secrets-github`](components/openbao-plugin-secrets-github/README.md) | `ghcr.io/backend-bunny/openbao-plugin-secrets-github` (publication pending) | GitHub App installation-token plugin v0.2.2, stored permission sets | no (distroless) |
+| [`vault-plugin-secrets-dockerhub`](components/vault-plugin-secrets-dockerhub/README.md) | `ghcr.io/backend-bunny/vault-plugin-secrets-dockerhub` (live acceptance/publication pending) | Pinned Docker Hub PAT plugin with native-expiry/revocation compatibility patch | no (distroless) |
 | [`python`](components/python/README.md) | `ghcr.io/backend-bunny/python` | Python 3.15 runtime, CPython built from the release tag | no (distroless) |
 | [`python-dev`](components/python-dev/README.md) | `ghcr.io/backend-bunny/python-dev` | Same Python + pip, uv, setuptools, git and a C toolchain, for building venvs | yes (toolbox exception) |
 
@@ -27,8 +28,8 @@ Every image runs as uid/gid **65532** and is built for `x86_64` and `aarch64` (a
 
 Tags: the upstream version (`1.13.1`), `<version>-<YYYYMMDD>` and
 `sha-<commit>`. **Pin by digest.**
-`openbao-plugin-secrets-github` also gets a non-overwritten `<version>-<commit>`
-tag. Plain versions are update aliases. See its component documentation and
+The two new secrets plugins also get a non-overwritten `<version>-<commit>`
+tag. Plain versions are update aliases. See their component documentation and
 [upstream supply-chain review](.agents/wiki/decisions/upstream-plugin-trust.md) for release prerequisites.
 
 ## Verify an image

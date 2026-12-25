@@ -59,12 +59,13 @@ def package_version(component):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("component", choices=["openbao-plugin-secrets-github"])
+    parser.add_argument("component", choices=["openbao-plugin-secrets-github", "vault-plugin-secrets-dockerhub"])
     parser.add_argument("image", help="registry reference pinned by multi-arch index digest")
     args = parser.parse_args()
     if "@sha256:" not in args.image:
         parser.error("image must be digest-pinned")
     version = package_version(args.component)
+    github = args.component.endswith("github")
     with tempfile.TemporaryDirectory(prefix="bao-oci-") as tmp:
         root = Path(tmp)
         subprocess.run(["go", "build", "-o", str(root / "fixture"), "hack/plugin_fixture.go"], check=True)
@@ -89,7 +90,11 @@ plugin "secret" {json.dumps(args.component)} {{
   image = {json.dumps(args.image)}
   version = {json.dumps("v" + version)}
   binary_name = {json.dumps(args.component)}
-  env = ["OPENBAO_GITHUB_ALLOW_INSECURE_HTTP=true"]
+  env = {json.dumps([
+      "OPENBAO_GITHUB_ALLOW_INSECURE_HTTP=true",
+      "OPENBAO_DOCKERHUB_ALLOW_INSECURE_HTTP=true",
+      "OPENBAO_DOCKERHUB_TEST_URL=" + ready["url"],
+  ])}
 }}
 """
                 # The root token is synthetic, random, and never printed.
@@ -111,24 +116,35 @@ plugin "secret" {json.dumps(args.component)} {{
                     raise RuntimeError("OpenBao did not extract an executable")
                 api(base, "/v1/sys/mounts/fixture", token,
                     {"type": args.component, "plugin_version": "v" + version}, expected=204)
-                api(base, "/v1/fixture/config", token,
-                    {"app_id": 1, "prv_key": ready["key"], "base_url": ready["url"]}, expected=204)
-                config_read = api(base, "/v1/fixture/config", token)["data"]
-                if config_read.get("prv_key") != "<configured>":
-                    raise RuntimeError("private key read is not redacted")
-                api(base, "/v1/fixture/permissionset/reader", token,
-                    {"installation_id": 1, "repositories": ["fixture"], "permissions": {"contents": "read"}}, expected=204)
-                issue = "/v1/fixture/token/reader"
-                api(base, issue, token, {"permissions": {"contents": "write"}}, expected=400)
-                payload = None
+                if github:
+                    api(base, "/v1/fixture/config", token,
+                        {"app_id": 1, "prv_key": ready["key"], "base_url": ready["url"]}, expected=204)
+                    config_read = api(base, "/v1/fixture/config", token)["data"]
+                    if config_read.get("prv_key") != "<configured>":
+                        raise RuntimeError("private key read is not redacted")
+                    api(base, "/v1/fixture/permissionset/reader", token,
+                        {"installation_id": 1, "repositories": ["fixture"], "permissions": {"contents": "read"}}, expected=204)
+                    issue = "/v1/fixture/token/reader"
+                    api(base, issue, token, {"permissions": {"contents": "write"}}, expected=400)
+                else:
+                    api(base, "/v1/fixture/config/dedicated", token,
+                        {"password": "synthetic-bootstrap", "scopes": ["read"], "ttl": 8, "max_ttl": 8}, expected=204)
+                    config_read = api(base, "/v1/fixture/config/dedicated", token)["data"]
+                    if "password" in config_read:
+                        raise RuntimeError("bootstrap credential read is not redacted")
+                    api(base, "/v1/fixture/token/dedicated/admin", token, {"label": "fixture"}, expected=500)
+                    issue = "/v1/fixture/token/dedicated/read"
+                payload = None if github else {"label": "fixture"}
                 api(base, "/v1/sys/policies/acl/fixture-client", token, {
                     "policy": 'path "' + issue.removeprefix("/v1/") + '" { capabilities = ["create", "read", "update"] }'
                 }, expected=204)
                 caller = api(base, "/v1/auth/token/create", token, {
                     "policies": ["fixture-client"], "no_default_policy": True, "ttl": "60s"
                 })["auth"]["client_token"]
-                api(base, "/v1/fixture/config", caller, {}, expected=403)
-                api(base, "/v1/fixture/token", caller, {}, expected=403)
+                api(base, "/v1/fixture/config" + ("" if github else "/dedicated"),
+                    caller, {}, expected=403)
+                api(base, "/v1/fixture/token" + ("" if github else "/dedicated/admin"),
+                    caller, {}, expected=403)
                 issued = api(base, issue, caller, payload)
                 if not issued.get("lease_id") or issued.get("renewable") or not 0 < issued.get("lease_duration", 0) <= 8:
                     raise RuntimeError("incorrect non-renewable lease response")

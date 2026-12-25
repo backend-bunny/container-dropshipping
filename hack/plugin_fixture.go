@@ -61,6 +61,38 @@ func main() {
 			return
 		}
 		switch {
+		case r.URL.Path == "/v2/auth/token":
+			respond(map[string]string{"access_token": "synthetic-api-bearer"})
+		case r.URL.Path == "/v2/access-tokens" && r.Method == "POST":
+			var request struct {
+				Expires string   `json:"expires_at"`
+				Scopes  []string `json:"scopes"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+				w.WriteHeader(400)
+				return
+			}
+			if r.Header.Get("Authorization") != "Bearer synthetic-api-bearer" ||
+				len(request.Scopes) != 1 || request.Scopes[0] != "repo:read" {
+				w.WriteHeader(403)
+				return
+			}
+			sequence++
+			id := fmt.Sprintf("b30bbf97-506c-4ecd-aabc-%012d", sequence)
+			token := "synthetic-pat-" + id
+			valid[token] = true
+			valid[id] = true
+			w.WriteHeader(201)
+			respond(map[string]interface{}{"uuid": id, "token": token, "scopes": request.Scopes, "expires_at": request.Expires})
+		case strings.HasPrefix(r.URL.Path, "/v2/access-tokens/") && r.Method == "DELETE":
+			id := strings.TrimPrefix(r.URL.Path, "/v2/access-tokens/")
+			if !valid[id] {
+				w.WriteHeader(404)
+				return
+			}
+			valid[id], valid["synthetic-pat-"+id] = false, false
+			revoked++
+			w.WriteHeader(204)
 		case r.URL.Path == "/app/installations/1/access_tokens" && r.Method == "POST":
 			var request struct {
 				Repositories []string          `json:"repositories"`
