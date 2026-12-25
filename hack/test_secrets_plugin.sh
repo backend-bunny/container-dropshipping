@@ -17,6 +17,7 @@ case ${ARCH:-$(uname -m)} in
   *) echo "FAIL: unsupported native architecture" >&2; exit 1 ;;
 esac
 sha256sum "$tmp/plugin"
+grype "$tmp/plugin" --fail-on high
 if docker run --rm --entrypoint /bin/sh "$image" -c true >/dev/null 2>&1; then
   echo "FAIL: runtime contains a shell" >&2
   exit 1

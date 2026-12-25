@@ -369,6 +369,10 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 - Add distroless static plugin recipes, non-root OCI contracts, Docker Hub
   compatibility/module patches and focused tests. Provider-native PAT expiry,
   scope validation, bounded/redacted HTTP and idempotent revoke are mandatory.
+- Migrate Docker Hub to OpenBao SDK 2.7.1 and current transitive security
+  fixes; the initial Vault SDK update still scanned with critical/high
+  advisories. Final cross-compiled ARM executables scan with zero grype
+  matches (not a reachability assessment).
 - Add devbox-pinned OpenBao/Go, native OCI mock acceptance and opt-in live
   tests with private credential files. Both local x86_64 OCI lifecycles pass
   using OpenBao 2.7.1; ARM cross-compiled static ELFs inspect correctly but do
