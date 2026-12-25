@@ -37,7 +37,17 @@ pipeline:
     runs: |
       set -e
       go test -mod=readonly ./...
-      go build -mod=readonly -trimpath -ldflags="-s -w" \
+      # The version metadata upstream's release build injects (github/info).
+      module=github.com/rknightion/openbao-plugin-secrets-github
+      common=github.com/prometheus/common/version
+      go build -mod=readonly -trimpath -buildvcs=false \
+        -ldflags "-s -w \
+          -X $module/github.projectName=openbao-plugin-secrets-github \
+          -X $module/github.projectDocs=https://$module \
+          -X $module/github.projectVersion=v${{package.version}} \
+          -X $common.Version=${{package.version}} \
+          -X $common.Revision=${{vars.expected-commit}} \
+          -X $common.Branch=main" \
         -o plugin .
       install -Dm755 plugin "${{targets.destdir}}/openbao-plugin-secrets-github"
 
@@ -54,3 +64,5 @@ test:
         out=$(/openbao-plugin-secrets-github 2>&1) || rc=$?
         test "$rc" = 1
         echo "$out" | grep -q "This binary is a plugin"
+        grep -aq "v${{package.version}}" /openbao-plugin-secrets-github
+        grep -aq "${{vars.expected-commit}}" /openbao-plugin-secrets-github

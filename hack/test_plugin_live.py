@@ -16,7 +16,7 @@ import time
 import urllib.parse
 import uuid
 
-from test_plugin_oci import api
+from test_plugin_oci import api, package_version
 
 
 def main():
@@ -39,7 +39,7 @@ def main():
     mount = "plugin-acceptance-" + uuid.uuid4().hex
     prefix = "/v1/" + mount
     plugin_name = credentials["plugin_name"]
-    version = "v0.2.2" if github else "v0.0.0"
+    version = "v" + package_version(args.component)
     api(base, "/v1/sys/mounts/" + mount, token, {"type": plugin_name, "plugin_version": version}, expected=204)
     try:
         api(base, "/v1/sys/mounts/" + mount + "/tune", token, {"max_lease_ttl": "8s", "default_lease_ttl": "8s"}, expected=204)
