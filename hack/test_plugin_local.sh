@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 source hack/lib.sh
 c=${1:?component required}
 case "$c" in
-  openbao-plugin-secrets-github|vault-plugin-secrets-dockerhub) ;;
+  openbao-plugin-secrets-github) ;;
   *) echo "error: unsupported plugin component" >&2; exit 1 ;;
 esac
 registry=$(docker run -d -p 127.0.0.1::5000 \
