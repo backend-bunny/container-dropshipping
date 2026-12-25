@@ -411,3 +411,8 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
   post-publish verification logs in to GHCR (new packages start private).
 - GitHub plugin gets upstream's version ldflags; tests read the version from
   `melange.yaml`.
+
+## [2026-12-25] add | Docker Hub plugin, stacked on the GitHub one
+
+- Restores the recipe, patch and test paths. Don't merge until live
+  acceptance against Docker Hub passes: merging publishes.

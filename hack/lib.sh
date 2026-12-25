@@ -83,8 +83,11 @@ build_packages() {
   mkdir -p "$key"
   (cd "$key" && melange keygen >/dev/null)
   mkdir -p "$CACHE_DIR/melange/$c" "$CACHE_DIR/apk"
+  local sources=(--empty-workspace)
+  # Patched components check out upstream into source/, beside local patches.
+  [[ ! -d $dir/patches ]] || sources=(--source-dir "$dir")
   melange build "$dir/melange.yaml" \
-    --arch "$ARCH" --runner "$MELANGE_RUNNER" --empty-workspace \
+    --arch "$ARCH" --runner "$MELANGE_RUNNER" "${sources[@]}" \
     --cache-dir "$CACHE_DIR/melange/$c" --apk-cache-dir "$CACHE_DIR/apk" \
     --git-repo-url "$REPO_URL" --namespace backend-bunny \
     --signing-key "$key/melange.rsa" --out-dir packages

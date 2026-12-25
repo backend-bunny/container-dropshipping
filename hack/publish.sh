@@ -33,7 +33,7 @@ if [[ -n $version ]]; then
 fi
 refs+=("$REGISTRY/$c:sha-$commit")
 case "$c" in
-  openbao-plugin-secrets-github)
+  openbao-plugin-secrets-github|vault-plugin-secrets-dockerhub)
     refs+=("$REGISTRY/$c:$version-$commit")
     ;;
 esac
@@ -47,7 +47,7 @@ fi
 # The commit-qualified plugin tag is never moved. A re-run (say, after signing
 # failed) leaves it alone and still pushes, signs and attests the other tags.
 case "$c" in
-  openbao-plugin-secrets-github)
+  openbao-plugin-secrets-github|vault-plugin-secrets-dockerhub)
     immutable="$REGISTRY/$c:$version-$commit"
     if docker buildx imagetools inspect "$immutable" >/dev/null 2>&1; then
       echo "warning: $immutable already exists; leaving it unchanged" >&2
@@ -106,7 +106,7 @@ if [[ $digest != sha256:* ]]; then
 fi
 echo "$digest" > "$out/digest"
 case "$c" in
-  openbao-plugin-secrets-github)
+  openbao-plugin-secrets-github|vault-plugin-secrets-dockerhub)
     docker buildx imagetools inspect "$REGISTRY/$c@$digest" --raw \
       | python3 hack/verify_plugin_index.py
     ;;
