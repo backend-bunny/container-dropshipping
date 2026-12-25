@@ -7,6 +7,7 @@ The approved OCI plugin must already be declaratively registered on this server.
 
 import argparse
 import base64
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -114,7 +115,23 @@ def main():
             api("https://api.github.com", "/installation/repositories", expiry["data"]["token"], expected=401)
         else:
             usability(expiry["data"]["token"], False)
+            # Exercise provider expiry independently of successful OpenBao revocation.
+            independent = api(base, issue, token, payload)
+            api(base, prefix + "/config/" + credentials["username"], token, method="DELETE", expected=204)
+            try:
+                api(base, "/v1/sys/leases/revoke", token, {"lease_id": independent["lease_id"]}, expected=500)
+                expires_at = datetime.fromisoformat(independent["data"]["expires_at"].replace("Z", "+00:00"))
+                remaining = (expires_at - datetime.now(timezone.utc)).total_seconds()
+                if not 0 < remaining <= 30:
+                    raise RuntimeError("unexpected native PAT expiry bound")
+                time.sleep(remaining + 3)
+                usability(independent["data"]["token"], False)
+            finally:
+                api(base, prefix + "/config/" + credentials["username"], token, config, expected=204)
+            api(base, "/v1/sys/leases/revoke", token, {"lease_id": independent["lease_id"]}, expected=204)
         print(f"PASS live {args.component} ({os.uname().machine}): issuance, restrictions, upstream usability, explicit revoke, lease expiry")
+        if not github:
+            print("PASS native PAT expiry while OpenBao revocation fails")
     finally:
         # Unmount performs lease revocation. Never force-delete leases on failure.
         api(base, "/v1/sys/mounts/" + mount, token, method="DELETE", expected=204)

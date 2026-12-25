@@ -70,6 +70,7 @@ tasks:
       branch=$(git branch --show-current)
       sha=$(git rev-parse HEAD)
       test -n "$branch"
+      test "$branch" != main
       remote=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
       test "$remote" = "$sha" || { echo "Push the feature branch first (never main)" >&2; exit 1; }
       count=$(gh run list --workflow lock-refresh.yml --branch "$branch" --event workflow_dispatch \

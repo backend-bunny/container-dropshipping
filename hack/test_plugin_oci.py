@@ -128,14 +128,24 @@ plugin "secret" {json.dumps(args.component)} {{
                     api(base, "/v1/fixture/token/dedicated/admin", token, {"label": "fixture"}, expected=500)
                     issue = "/v1/fixture/token/dedicated/read"
                 payload = None if github else {"label": "fixture"}
-                issued = api(base, issue, token, payload)
+                api(base, "/v1/sys/policies/acl/fixture-client", token, {
+                    "policy": 'path "' + issue.removeprefix("/v1/") + '" { capabilities = ["create", "read", "update"] }'
+                }, expected=204)
+                caller = api(base, "/v1/auth/token/create", token, {
+                    "policies": ["fixture-client"], "no_default_policy": True, "ttl": "60s"
+                })["auth"]["client_token"]
+                api(base, "/v1/fixture/config" + ("" if github else "/dedicated"),
+                    caller, {}, expected=403)
+                api(base, "/v1/fixture/token" + ("" if github else "/dedicated/admin"),
+                    caller, {}, expected=403)
+                issued = api(base, issue, caller, payload)
                 if not issued.get("lease_id") or issued.get("renewable") or not 0 < issued.get("lease_duration", 0) <= 8:
                     raise RuntimeError("incorrect non-renewable lease response")
                 api(ready["url"], "/usable", issued["data"]["token"])
                 # Explicit revoke must delete upstream, not only the local lease.
                 api(base, "/v1/sys/leases/revoke", token, {"lease_id": issued["lease_id"]}, expected=204)
                 api(ready["url"], "/usable", issued["data"]["token"], expected=401)
-                expiry = api(base, issue, token, payload)
+                expiry = api(base, issue, caller, payload)
                 deadline = time.monotonic() + 30
                 while time.monotonic() < deadline:
                     state = api(ready["url"], "/control", "")
@@ -146,7 +156,7 @@ plugin "secret" {json.dumps(args.component)} {{
                     raise RuntimeError("lease expiry did not revoke upstream within 30 seconds")
                 api(ready["url"], "/usable", expiry["data"]["token"], expected=401)
                 api(ready["url"], "/control?fail=true", "")
-                api(base, issue, token, payload, expected=500)
+                api(base, issue, caller, payload, expected=500)
                 print(f"PASS OpenBao OCI download/extraction/registration/execution ({os.uname().machine}): {args.component}")
                 print("PASS mock issuance, stored scope restrictions, redaction, usability, explicit revoke, lease expiry, provider failure")
         finally:

@@ -80,3 +80,13 @@ protections, maintainer identity/account security and independent reproducible
 rebuilds were not established. Provenance proves build origin, not correctness
 or honest authorship. No fresh complete dependency-reachability audit is
 claimed. Distroless packaging does not eliminate Go-module vulnerabilities.
+
+## Packaging follow-up evidence
+
+The Docker compatibility patch now migrates to OpenBao SDK 2.7.1 rather than
+retaining the old Vault SDK. An intermediate Vault SDK refresh still carried
+critical/high module advisories; it was not accepted. Existing pinned grype
+scanning of the final cross-compiled ARM binaries returned zero matches for
+both plugins on 2026-12-25. This does not establish exploit reachability,
+upstream release integrity, native execution or live-provider compatibility.
+Local native x86_64 OpenBao 2.7.1 OCI loading and mock lease lifecycles pass.

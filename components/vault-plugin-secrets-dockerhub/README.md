@@ -13,9 +13,10 @@ dedicated live acceptance succeeds. No published digest is claimed here.**
 
 ## Compatibility changes
 
-- Update the obsolete Vault SDK/API to 0.25.1/1.23.0 (the existing GitLab
-  plugin's versions), with a committed module/sum diff. Wire compatibility is
-  exercised using OpenBao, not inferred from passing Vault SDK unit tests.
+- Replace the obsolete Vault SDK/API with OpenBao SDK 2.7.1 and its
+  multiplexed plugin entrypoint, with a committed module/sum diff and current
+  security-fixed indirect dependencies. Compatibility is exercised using
+  OpenBao, not inferred from passing Vault SDK unit tests.
 - Correct `scopes`, read/list redaction, storage existence checks, seal-wrap
   path, and TTL/max-TTL persistence/validation.
 - Replace legacy password-login API with `POST /v2/auth/token`,
@@ -75,6 +76,7 @@ Issue with POST `<mount>/token/<username>/read`, body
 `{"label":"dedicated-integration"}` (1-100 bytes). Scope must be in stored
 `scopes`; callers cannot broaden it. OpenBao ACLs should allow only that
 issuance path and deny config writes/deletes and higher scopes.
+The issuance path needs `create` and `update` capabilities (not merely `read`).
 
 Response: `lease_id`, `lease_duration`, `renewable=false`, and
 `data: {token, uuid, username, scope, expires_at}`. Lease duration is

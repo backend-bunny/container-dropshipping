@@ -11,13 +11,13 @@ Renovate/operator configuration and cluster deployment are not included.
 
 ## Recipes and trust
 
-- [[components/openbao-plugin-secrets-github/README.md|GitHub contract]]:
+- [GitHub contract](../../../components/openbao-plugin-secrets-github/README.md):
   v0.2.2, `dfd835ff45d60c9e8c89dd82146df4c11bb4881e`, unmodified,
   Wolfi Go 1.27, OpenBao SDK 2.7.1. App key redaction, stored permission sets,
   provider-native expiry and lease-backed revoke.
-- [[components/vault-plugin-secrets-dockerhub/README.md|Docker Hub contract]]:
+- [Docker Hub contract](../../../components/vault-plugin-secrets-dockerhub/README.md):
   source commit `d96fde07e7026d75199b0bff612549e48057c832`, packaging version
-  0.0.0. Necessary patch updates old Vault SDK/API to existing GitLab versions,
+  0.0.0. Necessary patch replaces old Vault SDK/API with OpenBao SDK 2.7.1,
   auth API, native PAT expiry, bounded HTTP, TTL persistence, redaction,
   stored-scope enforcement and revocation.
 - [Supply-chain review](../../../SECURITY-REVIEW.md): GitHub conditionally
@@ -43,6 +43,8 @@ download/extraction/registration/execution. Go's synthetic fixture checks
 provider issuance contracts; tests cover redaction, stored-scope rejection,
 token usability, explicit revoke, expiry-driven revoke and provider errors.
 No provider credentials are needed or printed.
+Image smoke tests scan the extracted executable with the pinned grype and
+fail on high/critical matches, including compiled Go modules.
 
 CI runs this on each native runner. Published artifacts get a second native
 verification of the exact index digest. `verify_plugin_index.py` rejects
@@ -85,8 +87,10 @@ Docker requests 30-second native expiry and rejects absent/extended expiry.
 The tests never print secrets or provider response bodies and do not force
 remove failed leases. Do not enable them automatically for untrusted PRs.
 
-Additional Docker release prerequisites: independently verify PAT expiry when
-OpenBao cannot revoke (network/credential failure), bootstrap PAT-management
+The Docker live test temporarily removes only its isolated mount's config,
+asserts that OpenBao revocation fails, and verifies native PAT expiry before
+restoring the configuration and draining the lease. Additional Docker release
+prerequisites: bootstrap PAT-management
 authorization under applicable SSO/2FA, manual-token capacity, throttling and
 account costs. The five-token limit in Docker docs applies to Desktop
 auto-generated tokens, not manual PATs. Short native expiry precision is
@@ -104,3 +108,8 @@ a reason to remove expiry validation.
   Docker short native expiry/failure safety nor capacity is claimed verified.
 - No public image/index digest is recorded until authorized publication,
   signatures/provenance and both native checks have succeeded.
+- Existing devbox-pinned grype scanning of both cross-compiled ARM binaries
+  returned zero matches after Docker's dependency migration. An intermediate
+  Vault SDK refresh still carried critical/high advisories; it was replaced,
+  not accepted as the production baseline. This is a package-vulnerability
+  scan, not proof of exploit reachability or absence of vulnerabilities.
