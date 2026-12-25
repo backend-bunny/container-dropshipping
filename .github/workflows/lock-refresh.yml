@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       plugins_only:
-        description: "Only the new GitHub/Docker Hub plugins (native bootstrap/evidence)"
+        description: "Only the GitHub plugin (native bootstrap/evidence)"
         type: boolean
         default: false
       artifacts_only:
@@ -39,7 +39,7 @@ jobs:
           PLUGINS_ONLY: ${{ inputs.plugins_only }}
         run: |
           if [[ $PLUGINS_ONLY == true ]]; then
-            components='["openbao-plugin-secrets-github","vault-plugin-secrets-dockerhub"]'
+            components='["openbao-plugin-secrets-github"]'
           else
             components=$(hack/discover.sh)
           fi
