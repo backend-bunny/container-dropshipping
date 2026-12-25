@@ -94,6 +94,12 @@ when revocation fails, but expired records still need deletion.
    authentication challenge using username/PAT; registry-specific
    audience/scope, not suitable for Hub PAT-management endpoints.
 
+Deleting/expiring a PAT prevents **new** authentication using that PAT.
+Already-issued registry bearer JWTs may remain usable until their own
+provider-controlled expiry. The live revocation tests perform fresh registry
+authentication, not reuse of a cached registry JWT; do not claim instant
+invalidation of all derived registry credentials.
+
 PAT `repo:read` covers all repositories that account can read.
 `write` includes read; `admin` includes write/delete; `public_read` covers
 public pulls. These are **not per-repository restrictions**. Cloud Sandbox

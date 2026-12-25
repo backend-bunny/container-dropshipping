@@ -388,3 +388,5 @@ Append-only, newest last. Format: `## [YYYY-MM-DD] <kind> | <subject>`.
 - Native plugin-only lock-refresh run 51801759690 passed all four native
   build/OCI jobs and supplied both ARM locks. Final SDK/ACL/scanner changes
   are separately checked in run 51802633160 before release.
+- Document that Docker PAT expiry/revocation blocks fresh authentication but
+  does not promise immediate invalidation of already-issued registry JWTs.

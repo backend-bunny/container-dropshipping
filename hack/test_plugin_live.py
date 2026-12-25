@@ -101,6 +101,12 @@ def main():
         issued = api(base, issue, token, payload)
         if not issued.get("lease_id") or issued.get("renewable") or not 0 < issued.get("lease_duration", 0) <= 8:
             raise RuntimeError("incorrect live lease shape")
+        if github:
+            permissions = issued["data"]["permissions"]
+            if permissions.get("contents") != "read" or any(level not in ("read", "none") for level in permissions.values()):
+                raise RuntimeError("provider returned broader GitHub permissions")
+        elif issued["data"]["scope"] != "read":
+            raise RuntimeError("incorrect Docker Hub response scope")
         usability(issued["data"]["token"])
         if github:
             usability(issued["data"]["token"], False)
