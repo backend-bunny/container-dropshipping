@@ -45,6 +45,9 @@ token usability, explicit revoke, expiry-driven revoke and provider errors.
 No provider credentials are needed or printed.
 Image smoke tests scan the extracted executable with the pinned grype and
 fail on high/critical matches, including compiled Go modules.
+Live revocation verifies fresh authentication. Docker registry bearer JWTs
+already derived from a PAT may outlive its revocation until their own expiry;
+this is distinct from the PAT's native expiry and OpenBao lease.
 
 CI runs this on each native runner. Published artifacts get a second native
 verification of the exact index digest. `verify_plugin_index.py` rejects
