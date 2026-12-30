@@ -6,9 +6,9 @@ package:
     - license: Apache-2.0
     - license: MPL-2.0
   # renovate: datasource=github-tags depName=rknightion/openbao-plugin-secrets-github
-  version: "0.2.2"
+  version: "0.2.4"
 vars:
-  expected-commit: dfd835ff45d60c9e8c89dd82146df4c11bb4881e
+  expected-commit: 073ba0d3fd3ed7545b3a691a2f2da3b041745f3e
 
 environment:
   contents:
