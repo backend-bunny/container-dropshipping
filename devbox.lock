@@ -193,41 +193,41 @@
         }
       }
     },
-    "grype@0.123.0": {
-      "last_modified": "2026-12-29T14:48:51Z",
-      "resolved": "github:NixOS/nixpkgs/6c59ec34264d197018d9025e28ee7dbfca99c74b#grype",
+    "grype@0.124.0": {
+      "last_modified": "2026-12-30T06:52:16Z",
+      "resolved": "github:NixOS/nixpkgs/c844c734907996d0ba3628f9b4815934b41e6248#grype",
       "source": "devbox-search",
-      "version": "0.123.0",
+      "version": "0.124.0",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/lzmy1a3z3y3r3b5l8bm1xghm2ay23a7b-grype-0.123.0",
+              "path": "/nix/store/bcc67q6hp7jyw0b30586175nqip8bq38-grype-0.124.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/lzmy1a3z3y3r3b5l8bm1xghm2ay23a7b-grype-0.123.0"
+          "store_path": "/nix/store/bcc67q6hp7jyw0b30586175nqip8bq38-grype-0.124.0"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/3dq6h991bicnidd2i9rr3b94rfp5kp8i-grype-0.123.0",
+              "path": "/nix/store/bm59ihmzydffivl5yk2nyybg6rqhxiwr-grype-0.124.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/3dq6h991bicnidd2i9rr3b94rfp5kp8i-grype-0.123.0"
+          "store_path": "/nix/store/bm59ihmzydffivl5yk2nyybg6rqhxiwr-grype-0.124.0"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/kaqn6nwpvywaghapn59xmc1fg6nhg27b-grype-0.123.0",
+              "path": "/nix/store/0vq0pqgljlbcjgs9r9b9j1ym121s4c23-grype-0.124.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/kaqn6nwpvywaghapn59xmc1fg6nhg27b-grype-0.123.0"
+          "store_path": "/nix/store/0vq0pqgljlbcjgs9r9b9j1ym121s4c23-grype-0.124.0"
         }
       }
     },
